@@ -1,0 +1,10 @@
+# macOS droppings, and the AppleDouble files exFAT makes
+.DS_Store
+._*
+
+# build output
+build/
+*.lst
+*.sym
+__pycache__/
+.pytest_cache/

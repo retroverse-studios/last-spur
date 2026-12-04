@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Spur — Open-World Western for the Atari 2600</title>
+<meta name="description" content="Last Spur, an open-world frontier Western for the Atari 2600 (256K 3E, 32K RAM, pure 6507). Ride toward a shifting NTSC horizon where law travels only as fast as a rider or a telegraph wire.">
+<meta property="og:title" content="Last Spur — Atari 2600">
+<meta property="og:description" content="An open-world frontier Western for the Atari 2600. Coming soon from RetroVerse Studios.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#110b09">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Caveat:wght@500&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">Last <span>Spur</span></a>
+  <nav>
+    <a href="#story">The Wire</a>
+    <a href="#world">The Basin</a>
+    <a href="#hardware">2600 Spec</a>
+    <a href="#prior-art">Prior Art</a>
+    <a href="https://github.com/retroverse-studios/last-spur">GitHub</a>
+  </nav>
+</div></header>
+
+<section class="hero">
+  <canvas id="horizon" width="160" height="100" aria-hidden="true"></canvas>
+  <div class="hero-scrim" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="pill"><span class="dot"></span> In Development · Coming Soon · M0 Kernel Spikes Next</div>
+    <p class="over">RetroVerse Studios · Atari 2600 · 256K 3E · Pure 6507</p>
+    <h1>Last <span>Spur</span></h1>
+    <p class="lede">An open-world Western for the Atari 2600. Ride a closing frontier toward mesas and camp smoke under a shifting NTSC sky—where law travels only as fast as a rider or a working telegraph wire.</p>
+    <div class="buttons">
+      <a class="btn primary" href="https://github.com/retroverse-studios/last-spur">Follow on GitHub</a>
+      <a class="btn" href="https://github.com/retroverse-studios/last-spur/blob/main/SPEC.md">Read the Spec</a>
+      <a class="btn" href="#world">Inspect the Cinder Basin</a>
+    </div>
+    <p class="sky-note">Background preview: simulated 160×100 NTSC scanline horizon cycling noon → dusk → night, illustrating M0-1 (not captured from ROM yet).</p>
+  </div>
+</section>
+
+<main class="wrap">
+
+<section id="story">
+  <div class="two-col">
+    <div>
+      <p class="over">The Mainline Mystery · The Ghost Dispatch</p>
+      <h2>A cut wire that still talks</h2>
+      <p>Three years ago, territorial surveyor <strong>Silas Mercer</strong> strung a private copper telegraph spur north from Redwater into the waterless <strong>Salt Reach</strong> to chart a pass for the railroad. His crew never came back. The rail stopped at Redwater, and ten miles north of town the copper wire hangs snapped clean in two.</p>
+      <p>Across the Cinder Basin, one rule holds everywhere: <strong>a cut wire is silent.</strong> Along the settled southern <em>Iron Line</em>, depots wire word of every bounty before sundown. Out in the unstrung <em>Open Range</em>, witnesses have to ride.</p>
+      <p>Last Tuesday, the brass sounder in Redwater depot clicked awake on the dead northern line—tapping out warnings from past the break. Ride north, follow the broken poles, or ignore the wire altogether and make your own life on the range. When you finally reach the end of the spur, you decide whether to <strong>splice the wire</strong> or <strong>pull the poles</strong>.</p>
+    </div>
+    <aside class="tape" aria-label="Sample telegraph dispatch">
+      <div class="morse" id="morse-line">..-. --- .-.. .-.. --- .-- / .--. --- .-.. . / .---- -----</div>
+      <div class="dispatch-text" id="dispatch-copy">
+        <strong>02:14 AM — NORTH CIRCUIT</strong><br>
+        "SYNDICATE DEPUTIES RIDING FOR DRY WELL AT DAWN. KEEP OFF THE IRON LINE. — S.M."
+      </div>
+      <p style="font-size:0.82rem;margin-bottom:0.4rem">Line checked at dawn: severed clean at Pole 10. No battery on the southern side.</p>
+      <p class="hand-note">If you're riding north anyway, take two canteens. — C. Vance, Redwater</p>
+    </aside>
+  </div>
+
+  <div class="grid-4">
+    <article class="card">
+      <h3>Horizon-Led Riding</h3>
+      <p>No node-hopping menus. Steer across a 60fps colour horizon where mesas, water towers, buzzards, and plumes of camp smoke grow in the distance under a live NTSC day/night cycle.</p>
+    </article>
+    <article class="card">
+      <h3>The Wire &amp; The Trail</h3>
+      <p>Witnesses ride in 32K RAM toward the nearest depot. Outride them, cut a copper line to buy a day's head start, swap horses at an outlaw camp, or mend a downed pole to earn Marshal favour.</p>
+    </article>
+    <article class="card">
+      <h3>Colour + 96×80 High-Res</h3>
+      <p>Zero-flicker 60fps colour TIA kernels for riding, town main streets, campfires, and quick-draw showdowns—paired with crisp 96×80 monochrome screens for maps, wanted posters, and Morse tape.</p>
+    </article>
+    <article class="card">
+      <h3>Pure 6507, No ARM</h3>
+      <p>Built on the 3E bankswitching sweet spot: up to 256K of ROM and 32K of RAM, running every line on the console's own 1.19 MHz 6507—compatible with Stella, Harmony, PlusCart, and browser play.</p>
+    </article>
+  </div>
+</section>
+
+<section id="world">
+  <p class="over">16 × 16 Territory · Seeded Sea + 24 Written Landmarks</p>
+  <h2>The Cinder Basin</h2>
+  <p>Select a point on the survey sketch below to read Clara Vance's field notes. In the cartridge, the territory starts mostly blank on a 96×80 map in 32K RAM and sketches itself as you ride.</p>
+
+  <div class="map-shell">
+    <div class="map-grid">
+      <svg class="basin-svg" viewBox="0 0 420 280" role="img" aria-label="Survey map of the Cinder Basin showing Redwater, the Iron Line, Open Range, and the broken North Spur into the Salt Reach">
+        <!-- Subtle grid -->
+        <g stroke="rgba(243,212,155,0.08)" stroke-width="1">
+          <line x1="70" y1="0" x2="70" y2="280"/><line x1="140" y1="0" x2="140" y2="280"/>
+          <line x1="210" y1="0" x2="210" y2="280"/><line x1="280" y1="0" x2="280" y2="280"/>
+          <line x1="350" y1="0" x2="350" y2="280"/>
+          <line x1="0" y1="70" x2="420" y2="70"/><line x1="0" y1="140" x2="420" y2="140"/>
+          <line x1="0" y1="210" x2="420" y2="210"/>
+        </g>
+
+        <!-- Salt Reach shaded region -->
+        <rect x="135" y="16" width="160" height="78" fill="rgba(242,180,90,0.05)" stroke="rgba(242,180,90,0.22)" stroke-dasharray="4 4"/>
+        <text x="215" y="34" fill="#b59d86" font-family="IBM Plex Mono, monospace" font-size="9" text-anchor="middle" letter-spacing="2">SALT REACH (UNCHARTED)</text>
+
+        <!-- Live Iron Line (south) -->
+        <polyline points="42,235 128,218 212,206 312,212 384,196" fill="none" stroke="#d97a38" stroke-width="2.2"/>
+        <!-- Broken North Spur -->
+        <line x1="212" y1="206" x2="212" y2="146" stroke="#d97a38" stroke-width="2"/>
+        <line x1="212" y1="140" x2="212" y2="62" stroke="#f2b45a" stroke-width="1.6" stroke-dasharray="4 6"/>
+        <!-- Break mark at Pole 10 -->
+        <line x1="204" y1="143" x2="220" y2="143" stroke="#a83c26" stroke-width="2.5"/>
+
+        <!-- Nodes -->
+        <g class="map-node" data-id="redwater" tabindex="0">
+          <circle cx="212" cy="206" r="6" fill="#f2b45a"/>
+          <text x="224" y="209" fill="#f3e6d3" font-family="IBM Plex Mono, monospace" font-size="10">REDWATER</text>
+        </g>
+        <g class="map-node" data-id="pole10" tabindex="0">
+          <circle cx="212" cy="143" r="6" fill="#a83c26"/>
+          <text x="224" y="146" fill="#f2b45a" font-family="IBM Plex Mono, monospace" font-size="10">POLE 10 (BREAK)</text>
+        </g>
+        <g class="map-node" data-id="drywell" tabindex="0">
+          <circle cx="96" cy="126" r="5.5" fill="#b59d86"/>
+          <text x="108" y="129" fill="#b59d86" font-family="IBM Plex Mono, monospace" font-size="9.5">DRY WELL CANYON</text>
+        </g>
+        <g class="map-node" data-id="ironfort" tabindex="0">
+          <circle cx="348" cy="204" r="5.5" fill="#d97a38"/>
+          <text x="278" y="232" fill="#d97a38" font-family="IBM Plex Mono, monospace" font-size="9.5">EAST SPUR DEPOT</text>
+        </g>
+        <g class="map-node" data-id="saltreach" tabindex="0">
+          <circle cx="212" cy="60" r="6" fill="none" stroke="#f2b45a" stroke-width="2"/>
+          <text x="224" y="64" fill="#f2b45a" font-family="IBM Plex Mono, monospace" font-size="10">END OF THE WIRE?</text>
+        </g>
+      </svg>
+
+      <div class="map-note" id="map-note">
+        <span class="tag" id="note-tag">Rail Terminus · Live Circuit</span>
+        <h3 id="note-title">Redwater (The Last Spur)</h3>
+        <p id="note-body">Where the Syndicate's iron track ran out of money and patience. Depot, saloon, sheriff, livery, and the brass sounder that started clicking out messages from a dead line.</p>
+      </div>
+    </div>
+
+    <div class="map-legend">
+      <span class="legend-item"><span class="swatch" style="background:#d97a38"></span> Live Iron Line (wired news)</span>
+      <span class="legend-item"><span class="swatch" style="background:#a83c26"></span> Severed wire (Pole 10)</span>
+      <span class="legend-item"><span class="swatch" style="background:#b59d86"></span> Open Range (witnesses ride)</span>
+      <span class="legend-item"><span class="swatch" style="border:1.5px solid #f2b45a"></span> Uncharted Salt Reach</span>
+    </div>
+  </div>
+</section>
+
+<section id="hardware">
+  <p class="over">Cartridge Architecture &amp; Build Plan</p>
+  <h2>Built the Lockstep Way</h2>
+  <p>Before the full game is assembled, three small 262-line M0 test ROMs prove the signature colour kernels by eye in Stella and on real hardware, followed by a Python reference model that plays hundreds of territories end-to-end.</p>
+
+  <table class="spec-table">
+    <thead>
+      <tr>
+        <th>Milestone</th>
+        <th>Deliverable</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Scaffold</td>
+        <td>Spec, prior art, open-world pattern, coming-soon site</td>
+        <td><span class="status-badge">Done</span></td>
+      </tr>
+      <tr>
+        <td>M0</td>
+        <td>Three 60fps colour kernel ROMs: Horizon Ride (day/night NTSC sky), Redwater Street, Quick-Draw Showdown</td>
+        <td><span class="status-badge">Next</span></td>
+      </tr>
+      <tr>
+        <td>M1</td>
+        <td>Python reference model: 16×16 seeded basin, telegraph &amp; witness simulation, 500-seed story &amp; roam proof</td>
+        <td>Planned</td>
+      </tr>
+      <tr>
+        <td>M2 – M6</td>
+        <td>Lockstep 6507 cartridge build: territory, towns, camp, wire &amp; law, showdowns, <em>The Ghost Dispatch</em></td>
+        <td>Planned</td>
+      </tr>
+      <tr>
+        <td>M7</td>
+        <td>Numeric trail log, TIA sound, printed manual, playable browser ROM, real Atari 2600 verification</td>
+        <td>Planned</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="prior-art">
+  <p class="over">Standing on Broad Shoulders</p>
+  <h2>Prior Art &amp; Inspiration</h2>
+  <p><em>Last Spur</em> is an original Atari 2600 game inspired by both landmark commercial open worlds and the classic 2600 cartridges that first proved how much world can fit on a 6507. Full credits live in <a href="https://github.com/retroverse-studios/last-spur/blob/main/PRIOR-ART.md"><code>PRIOR-ART.md</code></a>.</p>
+  <table class="spec-table">
+    <thead>
+      <tr>
+        <th>Lineage</th>
+        <th>Games Credited</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Modern Open Worlds</td>
+        <td><em>Red Dead Redemption 2</em> (Rockstar), <em>Zelda: Breath of the Wild &amp; Tears of the Kingdom</em> (Nintendo), <em>Elden Ring</em> (FromSoftware), <em>The Witcher 3: Wild Hunt</em> (CD Projekt Red), <em>Kingdom Come: Deliverance II</em> (Warhorse)</td>
+      </tr>
+      <tr>
+        <td>Classic Westerns</td>
+        <td><em>The Oregon Trail</em> (MECC), <em>Law of the West</em> (Accolade), <em>Westerado: Double Barreled</em> (Ostrich Banditos)</td>
+      </tr>
+      <tr>
+        <td>Atari 2600 Classics &amp; Homebrew</td>
+        <td><em>Outlaw</em> (1978), <em>Adventure</em> (1980), <em>Stampede</em> (1981), <em>Pitfall!</em> (1982), <em>Dragonstomper</em> (1982), <em>Enduro</em> (1983), <em>Solaris</em> (1986), <em>Gunfight</em> homebrew (2001)</td>
+      </tr>
+      <tr>
+        <td>RetroVerse Studios</td>
+        <td><em>Long Haul</em>, <em>Wake Diver</em>, and <em>Atari Lab Kit</em></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <span>RetroVerse Studios · Michael Borck · 2026</span>
+  <span>Code: MIT · Docs &amp; Art: CC BY-NC-SA 4.0 · <a href="https://github.com/retroverse-studios/last-spur">github.com/retroverse-studios/last-spur</a></span>
+</div></footer>
+
+<script>
+// 1. Simulated Atari 2600 NTSC horizon canvas (noon -> dusk -> night cycle)
+(() => {
+  const c = document.getElementById("horizon");
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+  const HORIZON = 56;
+
+  // Approximate NTSC 2600 palette stops for sky phases
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const mix = (c1, c2, t) => [
+    Math.round(lerp(c1[0], c2[0], t)),
+    Math.round(lerp(c1[1], c2[1], t)),
+    Math.round(lerp(c1[2], c2[2], t))
+  ];
+  const rgb = (a) => `rgb(${a[0]},${a[1]},${a[2]})`;
+
+  const phases = [
+    // Late afternoon / ochre
+    { top: [42, 74, 128], mid: [176, 118, 66], low: [232, 178, 98], gndA: [164, 96, 46], gndB: [128, 68, 34], mesa: [78, 38, 24], stars: 0 },
+    // Crimson sunset
+    { top: [38, 24, 68],  mid: [152, 46, 42],  low: [236, 126, 52], gndA: [112, 48, 30], gndB: [82, 34, 24],  mesa: [40, 18, 18], stars: 0.25 },
+    // Deep desert night
+    { top: [10, 10, 26],  mid: [22, 20, 48],   low: [52, 34, 58],   gndA: [36, 22, 20],  gndB: [24, 14, 14],  mesa: [14, 10, 12], stars: 1 }
+  ];
+
+  const stars = Array.from({ length: 28 }, (_, i) => ({
+    x: (i * 37 + 11) % W,
+    y: (i * 19 + 5) % (HORIZON - 12),
+    b: (i % 3) * 0.3 + 0.4
+  }));
+
+  let t = 0;
+  function draw() {
+    t += 0.0022;
+    const cycle = (Math.sin(t) + 1) * 0.5 * (phases.length - 1);
+    const idx = Math.min(phases.length - 2, Math.floor(cycle));
+    const f = cycle - idx;
+    const pA = phases[idx], pB = phases[idx + 1];
+
+    const top = mix(pA.top, pB.top, f);
+    const mid = mix(pA.mid, pB.mid, f);
+    const low = mix(pA.low, pB.low, f);
+    const gndA = mix(pA.gndA, pB.gndA, f);
+    const gndB = mix(pA.gndB, pB.gndB, f);
+    const mesa = mix(pA.mesa, pB.mesa, f);
+    const starAlpha = lerp(pA.stars, pB.stars, f);
+
+    // Banded NTSC scanline sky (2px bands like 2600 kernel)
+    for (let y = 0; y < HORIZON; y += 2) {
+      const k = y / HORIZON;
+      const col = k < 0.55 ? mix(top, mid, k / 0.55) : mix(mid, low, (k - 0.55) / 0.45);
+      ctx.fillStyle = rgb(col);
+      ctx.fillRect(0, y, W, 2);
+    }
+
+    // Stars
+    if (starAlpha > 0.05) {
+      stars.forEach((s, i) => {
+        const tw = 0.65 + 0.35 * Math.sin(t * 14 + i);
+        ctx.fillStyle = `rgba(246, 232, 198, ${(starAlpha * s.b * tw).toFixed(2)})`;
+        ctx.fillRect(s.x, s.y, 1, 1);
+      });
+    }
+
+    // Setting sun disc
+    const sunY = Math.round(28 + cycle * 15);
+    if (sunY < HORIZON + 6) {
+      ctx.fillStyle = "rgba(255, 212, 128, 0.85)";
+      ctx.fillRect(114, sunY, 12, 8);
+      ctx.fillRect(116, sunY - 2, 8, 12);
+    }
+
+    // Distant mesas (blocky 2600 playfield silhouettes)
+    ctx.fillStyle = rgb(mesa);
+    ctx.fillRect(12, HORIZON - 10, 34, 10);
+    ctx.fillRect(18, HORIZON - 15, 20, 5);
+    ctx.fillRect(92, HORIZON - 8, 44, 8);
+    ctx.fillRect(102, HORIZON - 12, 24, 4);
+
+    // Rising camp smoke plume on the left mesa
+    const drift = Math.sin(t * 20) * 1.4;
+    for (let i = 0; i < 6; i++) {
+      const sy = HORIZON - 17 - i * 4;
+      const sx = Math.round(31 + Math.sin(t * 16 + i) * 1.5 + drift * (i * 0.25));
+      ctx.fillStyle = `rgba(220, 196, 170, ${(0.35 - i * 0.045).toFixed(2)})`;
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+
+    // Banded desert floor with gentle forward scroll
+    const scroll = (t * 28) % 6;
+    for (let y = HORIZON; y < H; y += 2) {
+      const depth = (y - HORIZON) / (H - HORIZON);
+      const stripe = Math.floor((y - HORIZON + scroll) / (2 + depth * 4)) % 2 === 0;
+      ctx.fillStyle = rgb(stripe ? gndA : gndB);
+      ctx.fillRect(0, y, W, 2);
+    }
+
+    // Dusty trail converging to horizon
+    for (let y = HORIZON; y < H; y += 2) {
+      const d = (y - HORIZON) / (H - HORIZON);
+      const halfW = Math.max(2, Math.round(2 + d * 26));
+      const cx = Math.round(W / 2 + Math.sin(t * 2.5) * 6 * (1 - d));
+      ctx.fillStyle = "rgba(243, 212, 155, 0.14)";
+      ctx.fillRect(cx - halfW, y, halfW * 2, 2);
+    }
+
+    // Telegraph poles marching along the right ridge
+    ctx.fillStyle = "#160d0a";
+    for (let i = 0; i < 4; i++) {
+      const p = ((i / 4) + (t * 0.45)) % 1;
+      const d = p * p;
+      const py = Math.round(HORIZON + d * (H - HORIZON - 6));
+      const px = Math.round(W / 2 + 12 + d * 68);
+      const ph = Math.max(4, Math.round(4 + d * 24));
+      ctx.fillRect(px, py - ph, Math.max(1, Math.round(1 + d * 1.5)), ph);
+      ctx.fillRect(px - Math.round(2 + d * 5), py - ph + Math.round(ph * 0.2), Math.round(5 + d * 10), 1);
+    }
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+// 2. Interactive Cinder Basin survey notes
+const notes = {
+  redwater: {
+    tag: "Rail Terminus · Live Circuit",
+    title: "Redwater (The Last Spur)",
+    body: "Where the Syndicate's iron track ran out of money and patience. Depot, saloon, sheriff, livery, and the brass sounder that started clicking out messages from a dead line."
+  },
+  pole10: {
+    tag: "Ten Miles North · Severed Wire",
+    title: "Pole Ten (The Break)",
+    body: "Copper wire cut clean three summers ago. Yet someone left warm sealing wax on the cross-arm and shod hoofprints heading north into the alkali."
+  },
+  drywell: {
+    tag: "Open Range · Off the Wire",
+    title: "Dry Well Canyon",
+    body: "No telegraph poles reach here—only drovers, ridge camps, and witnesses on horseback. A good place to swap a tired mount, cool a bounty, or find a retired lineman."
+  },
+  ironfort: {
+    tag: "Iron Line · Marshal Jurisdiction",
+    title: "East Spur Depot",
+    body: "Wired straight to Territorial headquarters. Take Marshal warrants here, collect depot pay—or remember that anything you do in town beats you west before dark."
+  },
+  saltreach: {
+    tag: "Uncharted North · End of the Spur",
+    title: "The Salt Reach",
+    body: "Two days of dry alkali flats. Mercer's survey marked it empty and snapped the poles behind him. Whatever is still keying the northern line sits somewhere past the mirage."
+  }
+};
+
+document.querySelectorAll(".map-node").forEach((node) => {
+  const show = () => {
+    const d = notes[node.dataset.id];
+    if (!d) return;
+    document.getElementById("note-tag").textContent = d.tag;
+    document.getElementById("note-title").textContent = d.title;
+    document.getElementById("note-body").textContent = d.body;
+  };
+  node.addEventListener("click", show);
+  node.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(); } });
+});
+</script>
+
+</body>
+</html>

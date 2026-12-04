@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Last Spur">
+  <rect width="64" height="64" rx="10" fill="#140c0a"/>
+  <rect y="36" width="64" height="6" fill="#9c3b1e"/>
+  <rect y="42" width="64" height="6" fill="#c96528"/>
+  <rect y="48" width="64" height="16" fill="#2c1710"/>
+  <!-- Telegraph pole silhouette -->
+  <rect x="30" y="14" width="4" height="42" fill="#f3d49b"/>
+  <rect x="18" y="20" width="28" height="3" fill="#f3d49b"/>
+  <rect x="22" y="27" width="20" height="3" fill="#f3d49b"/>
+  <!-- Snapped wire spark -->
+  <path d="M4 23 Q18 28 20 21 M44 21 Q52 26 58 34" stroke="#f5a642" stroke-width="2" fill="none" stroke-dasharray="3 2"/>
+  <circle cx="58" cy="34" r="2.5" fill="#ffd98a"/>
+</svg>
