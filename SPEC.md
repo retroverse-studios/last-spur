@@ -8,7 +8,7 @@ An open-world Western for the Atari 2600, set in the **Cinder Basin**—a 16 by 
 
 ## What makes it this game
 
-Horizon riding, day-night skies, gun duels, and open-world exploration each have honoured precedents on the 2600 (*Enduro*, *Outlaw*, *Stampede*, *Adventure*, *Dragonstomper*) and in modern studios (*Red Dead Redemption 2*, *Zelda: Breath of the Wild / Tears of the Kingdom*, *Elden Ring*, *The Witcher 3*). [`PRIOR-ART.md`](PRIOR-ART.md) credits them all. What sets *Last Spur* apart, in order of weight:
+Horizon riding, day-night skies, gun duels, and open-world exploration each have honoured precedents on the 2600 (*Enduro*, *Outlaw*, *Stampede*, *Adventure*, *Dragonstomper*) and in modern studios (*Red Dead Redemption 2*, *The Legend of Zelda: Breath of the Wild*, *The Witcher 3: Wild Hunt*). [`PRIOR-ART.md`](PRIOR-ART.md) credits them all. What sets *Last Spur* apart, in order of weight:
 
 1. **The wire and the trail.** Law, bounties, and market rumour are not global. Along the settled **Iron Line**, an unbroken telegraph carries word to the next depot by sundown. Out in the **Open Range**, witnesses have to ride. Cutting a wire buys time; mending a downed pole restores a town's circuit—and shifts faction standing.
 2. **Horizon-led frontier riding.** Instead of jumping from node to node on a chart, you ride forward across a 60fps colour horizon where mesas, water towers, buzzards, and columns of camp smoke grow in the distance. Seeing smoke off-trail and veering toward it turns navigation itself into exploration.

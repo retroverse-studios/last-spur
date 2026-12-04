@@ -10,11 +10,9 @@
 
 | Game | Studio / Year | What inspires *Last Spur* | How *Last Spur* translates it to the 2600 |
 | --- | --- | --- | --- |
-| **Red Dead Redemption 2** | Rockstar Games (2018) | The primary inspiration: a closing frontier, riding across a living landscape, campcraft, witness-based law, honour and reputation, and a story that waits while you roam | Distilled into a 60fps colour horizon ride with NTSC day/night skies, a camp screen under the stars, physical witness riders and telegraph wires, and a choice between bringing the railroad in or keeping the last range off the map |
-| **The Legend of Zelda: Breath of the Wild & Tears of the Kingdom** | Nintendo (2017 / 2023) | Horizon-led discovery: spotting smoke, a ridge, or a tower in the distance and steering toward it without a cluttered HUD | Distant mesas, water towers, and vertical smoke plumes project directly onto the colour horizon kernel as you ride |
-| **Elden Ring** | FromSoftware (2022) | Curiosity-driven exploration across an unguided map where landmarks and danger teach you what you are not ready for yet | A territory that starts mostly blank on the 96×80 map, with dry alkali crossings and outlaw canyons you can see long before your horse and canteen can survive them |
-| **The Witcher 3: Wild Hunt** | CD Projekt Red (2015) | Morally grey regional contracts and side stories whose consequences remain visible when you ride back through town | Persistent 32K RAM town flags: choices on side contracts alter who runs a depot, whether a wire stays up, and how a town greets you |
-| **Kingdom Come: Deliverance II** | Warhorse Studios (2025) | Grounded travel, upkeep, and a world that reacts to who you appear to be | Horse stamina, canteen water, dusk camping, and changing coats or mounts to shake a wired bounty description |
+| **Red Dead Redemption 2** | Rockstar Games (2018) | The primary inspiration: a closing frontier, riding across a living landscape, campcraft, witness-based law, honour and reputation, changing coat or mount to cool a bounty, and a story that waits while you roam | Distilled into a 60fps colour horizon ride with NTSC day/night skies, a camp screen under the stars, physical witness riders and telegraph wires, and a choice between bringing the railroad in or keeping the last range off the map |
+| **The Legend of Zelda: Breath of the Wild** | Nintendo (2017) | Horizon-led discovery: spotting smoke, a ridge, or a tower on the skyline and steering toward it without a cluttered HUD | Distant mesas, water towers, and vertical smoke plumes project directly onto the colour horizon kernel as you ride |
+| **The Witcher 3: Wild Hunt** | CD Projekt Red (2015) | Morally grey local contracts whose outcomes remain visible when you ride back through a town days later | Persistent 32K RAM town flags: choices on side contracts alter who runs a depot, whether a wire stays up, and how a town greets you |
 
 ### Other classic Western games beyond the 2600
 
