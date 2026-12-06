@@ -23,7 +23,7 @@ An open-world Western for the **Atari 2600**. Ride a closing frontier across a t
 
 - `../long-haul` — sibling open-world space cartridge; shares the RetroVerse open-world design pattern while deliberately diverging in travel, setting, and core loop.
 - `../wake-diver` — first-person salvage cartridge built on `atari-lab-kit`.
-- `../open-world` — shared RetroVerse open-world ideas and pattern notes.
+- [`../atari-game-design`](../atari-game-design) — shared RetroVerse game-design notebook, including the open-world pattern (`PATTERN.md`).
 - `../atari-lab-kit` — the 96×80 picture, 24-column text, card engine, and 3E 6507 test harness.
 
 ## Licence

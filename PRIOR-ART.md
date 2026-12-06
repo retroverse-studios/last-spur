@@ -41,7 +41,7 @@
 | --- | --- | --- | --- |
 | **Enduro** | Larry Miller / Activision (1983) | The gold standard on the 2600 for forward horizon travel and **continuous NTSC day-to-dusk-to-night-to-dawn sky cycles** | Applied to free-roaming compass riding toward approaching terrain landmarks and camp smoke rather than a closed race track |
 | **Adventure** | Warren Robinett / Atari (1980) | The console's first open-world exploration game: interconnected places and roaming entities | Scaled to 256 seeded sectors plus 24 hand-written landmarks in 256K ROM / 32K RAM |
-| **Pitfall! & Pitfall II** | David Crane / Activision (1982 / 1984) | Procedural world generation from a shift register (*Pitfall!*) and sprawling open exploration (*Pitfall II*) | Uses a 16-bit seeded register mixed with coordinates so no two sectors repeat, overlaid with hand-written towns and canyons |
+| **Pitfall! & Pitfall II** | David Crane / Activision (1982 / 1984) | Procedural world generation from a shift register (*Pitfall!*) and sprawling open exploration (*Pitfall II*) | Uses a 16-bit seeded register mixed with coordinates so sectors rarely repeat, overlaid with hand-written towns and canyons |
 | **Dragonstomper** | Stephen Harland Landrum / Starpath Supercharger (1982) | Arguably the 2600's first true open-world RPG: overworld roaming, towns, shops, equipment, and multi-stage quests | Frontier Western setting with real-time horizon riding, telegraph-propagated law, and pure 3E cartridge banking |
 | **Solaris** | Doug Neubauer / Atari (1986) | Combining a strategic map with vivid multi-colour horizon action screens on a single 2600 cartridge | Pairs colour frontier kernels with 96×80 monochrome maps, wanted posters, and telegraph dispatches |
 

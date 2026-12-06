@@ -1,6 +1,6 @@
 # Last Spur: spec, first draft
 
-Written 2026-12-04. Applies the RetroVerse 2600 Open-World Pattern (`../open-world/PATTERN.md`) to a frontier Western that plays fundamentally differently from *Long Haul*. Figures are targets until M0 kernel spikes and the M1 Python model measure them. Undecided points are marked **Open**.
+Written 2026-12-04. Applies the RetroVerse 2600 Open-World Pattern ([`../atari-game-design/PATTERN.md`](../atari-game-design/PATTERN.md)) to a frontier Western that plays fundamentally differently from *Long Haul*. Figures are targets until M0 kernel spikes and the M1 Python model measure them. Undecided points are marked **Open**.
 
 ## The game in a paragraph
 
@@ -42,10 +42,10 @@ Every screen fits inside a 2K ROM slice of the 3E cartridge. Kinetic screens run
 
 ## The territory: the Cinder Basin
 
-Following the two-layer open-world pattern (`../open-world/PATTERN.md`):
+Following the two-layer open-world pattern ([`../atari-game-design/PATTERN.md`](../atari-game-design/PATTERN.md)):
 
 ### The sea (seeded)
-A **16 by 16 grid of sectors** (A-1 to P-16), generated from a 16-bit shift register stepped from the territory seed and mixed with sector coordinates so no two sectors repeat.
+A **16 by 16 grid of sectors** (A-1 to P-16), generated from a 16-bit shift register stepped from the territory seed and mixed with sector coordinates so sectors rarely repeat.
 - **Two bytes per sector** define biome (alkali flat, red rock canyon, sagebrush prairie, pine ridge), terrain hazard, water source (dry wash, creek, spring), wire presence, and encounter weight.
 - Untouched sectors take zero RAM. Cartridge RAM stores only **what changed**: cut/mended poles, bounty heat, witness riders in motion, discovered landmarks, campfires, and altered town states.
 
