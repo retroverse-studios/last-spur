@@ -26,6 +26,7 @@ Every screen fits inside a 2K ROM slice of the 3E cartridge. Kinetic screens run
 | **Town Street** | 60fps Colour Side-View | Walk or ride along a single-screen main street (saloon, sheriff, telegraph depot, livery, general store); hitch horse and step through any door |
 | **Interior / Depot** | 96×80 Still + 1 live detail | Saloon, telegraph office, sheriff, general store: still picture with one living detail (a blinking lamp, ticking sounder, swaying sign) + 24-column menu/card |
 | **Territory Map** | 96×80 Monochrome (RAM) | 16 by 16 basin sketched as you explore; shows known towns, telegraph wires (live vs. cut), active bounty zones, and the dotted northern dead spur |
+| **Rail Journey** | 96×80 Still + 1 live detail | The train between Iron Line depots: one picture, the engine's smoke moving, and what waits on the platform |
 | **Camp** | Colour Dusk / Night | Firelight under stars: tend horse, refill/check water, clean gun, check wanted posters, wait for dawn, listen for approaching riders |
 | **Showdown** | 60fps Colour Kernel | Quick-draw duel or horseback chase: zero-flicker silhouettes, wind and heartbeat TIA audio, watch the opponent's twitch before drawing |
 | **Card / Dispatch** | 96×80 Card Screen | Encounters on the trail, saloon contracts, wanted posters, Morse dispatches, moral choices (reusing the verified deck compiler pattern) |
@@ -82,6 +83,26 @@ Reputation is tracked separately for each power (2 bits each), distinct from **R
   - Off the wire, a witness spawns a physical **dispatch rider** moving sector-by-sector in 32K RAM toward the nearest working depot.
   - You can **outride** the witness, **cut the telegraph wire** outside town (leaving a broken pole that Syndicate linemen may later repair), or **change horse/coat** at an outlaw camp to cool your bounty.
   - Bounty hunters track your last wired sighting and your nighttime camp smoke.
+
+## Travel
+
+No magic and no teleporting, but never a long, slow slog either. Four ways to move, each with its own cost. Numbers are targets for the M1 model to tune.
+
+| Way | How | Speed (target) | Cost |
+| --- | --- | --- | --- |
+| **Free ride** | Steer on the Ride screen and watch the horizon | About 20 seconds a sector; about 5 minutes to cross the basin | Time |
+| **Gallop** | Push forward while riding | About twice free-ride speed | Horse stamina and water, faster |
+| **Trail ride** | Choose a known place on the map, or centre a landmark on the horizon and press fire | A 10-sector trip in seconds of play | Time still passes in full: water, stamina, the day |
+| **Rail** | Buy a ticket at a depot on the Iron Line | Next rail town almost at once | Fare; and the wire gets there first |
+
+- **Free riding is exploring.** It is where you spot smoke, buzzards, or a mesa you have never seen, so sectors are kept short enough that it never drags.
+- **Trail riding is fast travel that stays honest.** The Ride screen runs in fast-forward: the sky races through the day and the ground streams past. Three rules hold:
+  - *The world keeps moving.* Water drops, the horse tires, and witness riders and telegraph news travel as normal. A quick trip still costs a day.
+  - *The trail can stop you.* An encounter card (riders, a downed pole, a stranger at a dry well) or something new on the horizon drops you back to normal speed. Turn toward it or ride on. Fast travel leads to discovery instead of skipping it.
+  - *Only to places you have found.* Uncharted country still has to be ridden.
+- **The rail is fast, and it is the law's ground.** It runs only between the southern depots on the Iron Line, and nothing runs north, which is the point of the story. The train beats a witness rider, but the wire beats the train: if you are wanted and the depot at the other end is on a live circuit, a deputy meets you on the platform. Clean riders take the train; outlaws ride.
+- **Side work uses all four.** A job taken in a saloon or at the sheriff's goes on your map. Take the train, trail ride, or ride free the long way and see what turns up, such as smoke from a camp you did not know about, which becomes a new place and perhaps a new job.
+- **ROM cost is small.** Gallop and trail riding are the Ride kernel running faster. The rail journey is one 96×80 still with one live detail (the engine's smoke).
 
 ## Showdowns
 
@@ -207,6 +228,7 @@ Before writing game logic, build three tiny 262-line test ROMs and judge them by
 - **Signature rule:** News and law travel only as fast as a rider or an unbroken telegraph wire.
 - **Mainline story:** *The Ghost Dispatch* (Silas Mercer's cut northern spur that still taps out messages), ending in a choice to splice the wire or pull the poles.
 - **Steering (2026-12-06):** 8 compass headings with a panning horizon, where a landmark's place across the screen is its bearing. Fallback if M0-1 shows panning will not fit: snap turning between the same 8 headings. Rejected: *Enduro*-style trail steering, which would turn the open territory into a road network.
+- **Travel (2026-12-06):** Four ways to move: free ride, gallop, trail ride (fast travel to known places, with time passing in full and the trail able to stop you), and the rail between southern depots, where the wire beats the train. No magic.
 
 ## Open questions
 
@@ -219,7 +241,7 @@ Raised in the review of 2026-12-06:
 
 5. **The 80-bit trail log:** How to cut ~134 bits to 80 or fewer. Candidates: drop time of day (you always wake at dawn), store the main story as a stage number instead of flags, derive regions mapped from landmarks visited, round cash and day count, or fix the territory instead of seeding it (saves 16 bits but departs from the pattern).
 6. ~~**What steering means on the horizon**~~ Settled 2026-12-06: see Settled.
-7. **Scale:** Targets for how long a sector takes to ride, how long a day lasts in real time, and how many sectors away a landmark shows on the horizon.
+7. **Scale:** Riding speeds now have targets (see Travel). Still open: how long a day lasts in real time, and how many sectors away a landmark shows on the horizon.
 8. **Failure:** What happens when you lose a duel, run dry, or your horse gives out. Proposal: wake at the nearest town doctor or camp, poorer, with the day gone.
 9. **Bounty heat is local:** The wire rule makes heat a question of *which* towns know, but the log holds one 4-bit heat value. Track heat per circuit or per town, and fit it into the log.
 10. **Honour:** Duels and the ending tally mention honour, but no honour value exists. Make it standing with the Independents, or drop it.
