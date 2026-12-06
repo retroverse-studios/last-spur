@@ -46,7 +46,8 @@ Following the two-layer open-world pattern ([`../atari-game-design/PATTERN.md`](
 
 ### The sea (seeded)
 A **16 by 16 grid of sectors** (A-1 to P-16), generated from a 16-bit shift register stepped from the territory seed and mixed with sector coordinates so sectors rarely repeat.
-- **Two bytes per sector** define biome (alkali flat, red rock canyon, sagebrush prairie, pine ridge), terrain hazard, water source (dry wash, creek, spring), wire presence, and encounter weight.
+- **Two bytes per sector** define biome (alkali flat, red rock canyon, sagebrush prairie, pine ridge), terrain hazard, water source (dry wash, creek, spring), and encounter weight.
+- **Not seeded:** the rail line and every telegraph route. A wire has to run unbroken from depot to depot, so routes follow the fixed positions of the towns and are written by hand; the seed never places wire. The same goes for the **Salt Reach**: a band of northern rows inside the 16 by 16 grid where the generator always gives alkali flat and never gives water, so the two-day dry crossing holds on every seed. (How many rows: **Open**, settled by the M1 model.)
 - Untouched sectors take zero RAM. Cartridge RAM stores only **what changed**: cut/mended poles, bounty heat, witness riders in motion, discovered landmarks, campfires, and altered town states.
 
 ### The islands (hand-written)
@@ -74,6 +75,7 @@ Reputation is tracked separately for each power (2 bits each), distinct from **R
 
 - **Day and night:** Riding advances the clock continuously across dawn, noon, dusk, and night. The horizon kernel shifts the NTSC sky palette smoothly across the day. Night riding drains horse stamina faster and hides terrain hazards—making **camp** a real decision, not filler.
 - **Horizon landmarks:** As you ride a compass bearing, nearby sectors' features project onto the horizon band: a distant red mesa, telegraph poles marching along the ridge, a town's water tower, or a thin vertical plume of smoke. Steer toward any landmark to enter it.
+- **Steering:** You face one of 8 compass headings. A landmark's place across the screen is its bearing from you. Holding left or right turns your horse, and the horizon pans the other way until the next heading is reached. Line a landmark up with the centre and ride forward, and it grows until you arrive. If the panning will not fit the kernel, turning snaps the horizon straight to the next heading instead (see M0-1).
 - **Water and horse:** Your mount has stamina and speed; your canteen limits how far you can cross dry alkali flats before needing a creek, town trough, or upgraded saddle/canteen.
 - **Witnesses and telegraph propagation:**
   - Every town on an unbroken circuit shares news within half a day.
@@ -85,7 +87,7 @@ Reputation is tracked separately for each power (2 bits each), distinct from **R
 
 Unlike *Long Haul* (where fights are cards), a Western needs the crack of a showdown:
 
-- **Quick-Draw Duels (60fps Colour Kernel):** Face off across a dusty street or canyon floor. Wind noise and a slow TIA heartbeat build tension. Draw before the opponent twitches and you lose honour (or draw early against a bluff); wait too long and you take lead.
+- **Quick-Draw Duels (60fps Colour Kernel):** Face off across a dusty street or canyon floor. Wind noise and a slow TIA heartbeat build tension. Wait for the opponent's twitch, then draw. Draw before it and you shot first: you may still win, but everyone watching saw you start it. Some opponents bluff with a false twitch to tempt you into drawing early. Wait too long after the real twitch and you take lead. (What shooting first costs you: **Open**.)
 - **Escape or Talk First:** Most encounters open as a **card**—parley, pay, bluff (weighted by Rank and Reputation), ride away (weighted by horse), or step into the street for the showdown. Fighting is sharp, fast, and never mandatory for a clever rider.
 
 ## Goals and progression
@@ -104,6 +106,14 @@ Applying all six pillars of the open-world pattern—none forced:
 **Premise:** Three years ago, territorial surveyor **Silas Mercer** drove a private telegraph line north from Redwater into the **Salt Reach**, a waterless basin the Syndicate wanted to cross. Mercer's crew never came back, the rail spur halted at Redwater, and the northern poles were left snapped ten miles out of town.
 
 Last week, the brass sounder in Redwater depot clicked awake on the dead northern circuit—tapping out coordinates and warnings about Syndicate land seizures days before they happen.
+
+### How the dead wire talks (the designer's truth)
+
+The game never states this outright; the player pieces it together.
+
+- **The splice:** Riders from the valley carry a battery set south to Pole Ten. They bridge the break with a temporary splice sealed in wax, send their dispatch, and pull the splice before dawn. The warm wax and fresh hoofprints at the pole are what they leave behind, and a lineman checking the break by day finds it cut clean, with no battery on the southern side.
+- **The foresight:** While the splice is up, the valley can hear every Syndicate message on the Redwater circuit. That is how its dispatches know about land seizures days before they happen, and why they can only know what passed over the wire on the nights they were bridged.
+- **The rule still holds:** For news and law, the dead line counts as cut. It carries word only on the nights the splice is up, and only between Pole Ten and Redwater.
 
 ### Why this story fits the game
 - **The mystery is on the map from minute one:** A broken dotted line of dead poles running straight off the top of your map into blank country.
@@ -135,7 +145,11 @@ Compact and memorable, fitting 24-column prose:
 
 ## The trail log (save system)
 
-Emulators save state automatically; real consoles use a digit-only password (or optional SaveKey in port 2). Because the Cinder Basin regenerates from its 16-bit seed, the log stores only:
+Emulators save state automatically; real consoles use a digit-only password (or optional SaveKey in port 2).
+
+**You save at camp.** The trail log is offered only at a camp, and making camp first settles the world: every witness rider on the road either reaches a depot or gives up, so nothing in motion has to fit in the log. You wake from a restored log at that camp at dawn, rested.
+
+Because the Cinder Basin regenerates from its 16-bit seed, the log stores only:
 
 | What | Bits |
 | --- | --- |
@@ -152,6 +166,8 @@ Emulators save state automatically; real consoles use a digit-only password (or 
 
 Total: ~134 bits — fits inside 11 four-digit groups (143 bits), enterable with joystick or 12-key keypad.
 
+**Over budget.** The pattern now targets 80 bits or fewer for the password, with the full save on the SaveKey (`../atari-game-design/PATTERN.md`, section 5). This table needs cutting: **Open**.
+
 ## The machine
 
 - **Cartridge:** 3E bankswitching, up to **256K ROM** (128 slices of 2K) and up to **32K RAM** (32 banks of 1K). Pure 6507, no ARM coprocessor.
@@ -165,7 +181,7 @@ Total: ~134 bits — fits inside 11 four-digit groups (143 bits), enterable with
 
 Before writing game logic, build three tiny 262-line test ROMs and judge them by eye in Stella and on a television:
 
-1. **M0-1 — The Horizon Ride:** Ride left/right on a desert trail while the NTSC sky shifts smoothly from noon through sunset to starry night, and a distant mesa + smoke plume grows toward the camera.
+1. **M0-1 — The Horizon Ride:** Turn through 8 compass headings while the NTSC sky shifts smoothly from noon through sunset to starry night. Holding left or right pans the horizon (a mesa, a smoke plume, a water tower) across the screen; riding forward with a landmark centred makes it grow toward the camera. The question it answers: does smooth panning fit at 60fps with zero flicker? If not, fall back to snap turning, where the horizon redraws at each new heading, and record why.
 2. **M0-2 — Redwater Main Street:** A zero-flicker colour side-view town street (saloon, depot, sheriff, livery) with a rider who can dismount and step to a door.
 3. **M0-3 — High Noon Showdown:** Two gunslingers, dust-banded horizon, TIA wind and heartbeat sound, a random twitch tell, and reaction-timed draw.
 
@@ -190,6 +206,7 @@ Before writing game logic, build three tiny 262-line test ROMs and judge them by
 - **Visual strategy:** Hybrid 60fps colour TIA kernels (riding, towns, showdowns, camp) + 96×80 monochrome `atari-lab-kit` (map, wanted posters, telegraph tape, dialogue cards).
 - **Signature rule:** News and law travel only as fast as a rider or an unbroken telegraph wire.
 - **Mainline story:** *The Ghost Dispatch* (Silas Mercer's cut northern spur that still taps out messages), ending in a choice to splice the wire or pull the poles.
+- **Steering (2026-12-06):** 8 compass headings with a panning horizon, where a landmark's place across the screen is its bearing. Fallback if M0-1 shows panning will not fit: snap turning between the same 8 headings. Rejected: *Enduro*-style trail steering, which would turn the open territory into a road network.
 
 ## Open questions
 
@@ -197,3 +214,17 @@ Before writing game logic, build three tiny 262-line test ROMs and judge them by
 2. **Horseback chases:** Keep action strictly to on-foot quick-draw showdowns, or add a short horseback pursuit variant of the Horizon Ride kernel?
 3. **SaveKey vs. keypad priority:** Support both (as *Long Haul* explores), or make the numeric trail log the primary real-console save?
 4. **Town names:** Names for the remaining 5–7 rail towns and 10–12 open-range landmarks beyond Redwater and the Salt Reach.
+
+Raised in the review of 2026-12-06:
+
+5. **The 80-bit trail log:** How to cut ~134 bits to 80 or fewer. Candidates: drop time of day (you always wake at dawn), store the main story as a stage number instead of flags, derive regions mapped from landmarks visited, round cash and day count, or fix the territory instead of seeding it (saves 16 bits but departs from the pattern).
+6. ~~**What steering means on the horizon**~~ Settled 2026-12-06: see Settled.
+7. **Scale:** Targets for how long a sector takes to ride, how long a day lasts in real time, and how many sectors away a landmark shows on the horizon.
+8. **Failure:** What happens when you lose a duel, run dry, or your horse gives out. Proposal: wake at the nearest town doctor or camp, poorer, with the day gone.
+9. **Bounty heat is local:** The wire rule makes heat a question of *which* towns know, but the log holds one 4-bit heat value. Track heat per circuit or per town, and fit it into the log.
+10. **Honour:** Duels and the ending tally mention honour, but no honour value exists. Make it standing with the Independents, or drop it.
+11. **Why the ghost dispatch starts now:** After three silent years, the valley risks discovery by sending. Needs a trigger (for example, the Syndicate funding a new northern survey) and an intended reader (Clara Vance is the natural one, which would give her an arc).
+12. **Why the Syndicate wants the Salt Reach:** Proposal: steam engines need water stops, the Reach has none, and Mercer's hidden spring is the only water that makes the crossing possible. Splicing the wire hands the railroad its water stop. Also needs an answer to who paid for Mercer's "private" line (waypoint 3's clue).
+13. **Rank names:** "Marshal" is an Iron Line title, odd for an outlaw player. Proposal: Drifter, Hand, Gun, Name, Legend.
+14. **The Atari 7800 has no Colour/B&W switch** (it has Pause there). Whatever the switch does, the main story must not need it; a wire-tap needs a joystick way in too.
+15. **Ideas to weigh:** the Iron Line strings new wire north every few days unless resisted, a clock that fits a closing frontier; a cold camp with no fire, so hunters see no smoke but you and the horse rest less; a name less close to *Red Dead*'s Blackwater than Redwater.

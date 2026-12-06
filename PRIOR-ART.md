@@ -31,9 +31,8 @@
 | Game | Author / Publisher / Year | What it shares with *Last Spur* | What is different here |
 | --- | --- | --- | --- |
 | **Outlaw** | David Crane / Atari (1978) | The foundational 2600 Western gun duel | *Last Spur*'s showdown is a tension-and-tell quick-draw woven into an open-world territory rather than a standalone arena match |
-| **Stampede** | Bob Whitehead / Activision (1981) | Horseback riding across an NTSC desert horizon | Continuous compass exploration across a 16×16 territory rather than a single endless scrolling lane |
-| **Desperado** | US Games (1982) | Western town shootout setting | Town streets here are explorable hubs with interiors, talk, and optional showdowns |
-| **Gunfight** *(homebrew)* | Manuel Rotschkar (2001) | Proved how much atmosphere, music, and gun-duel polish modern 2600 homebrews can pack into a Western duel | *Last Spur* embeds its duel inside a 256K open-world simulation |
+| **Stampede** | Bob Whitehead / Activision (1981) | A rider at full gallop on the 2600: a side-on, scrolling cattle round-up built on lasso timing | *Last Spur* rides forward into a horizon across a 16×16 territory, not side-on along scrolling lanes |
+| **Gunfight** *(homebrew)* | Manuel Polik (2001) | A modern homebrew two-player Western duel after Midway's 1975 arcade *Gun Fight*, with its source released for others to learn from | *Last Spur*'s duel is a one-on-one quick-draw read of a tell, inside a 256K open-world territory |
 
 ### Horizon, day-night, procedural, and open-world games on the 2600
 
