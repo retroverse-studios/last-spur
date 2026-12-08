@@ -2,7 +2,7 @@
 
 An open-world Western for the **Atari 2600**. Ride a closing frontier across a territory too wide to see at once: steer by mesa and camp smoke under a shifting NTSC sky, ride into rail towns, camp at dusk, survive quick-draw showdowns, and live with a law that travels only as fast as a rider or a working telegraph wire.
 
-**Status, 2026-12-08:** design only. The spec ([`SPEC.md`](SPEC.md)) has been reviewed twice, with steering, travel, scale, camp and the trail log settled; prior art ([`PRIOR-ART.md`](PRIOR-ART.md)) and the coming-soon page ([`site/`](site/)) are up. No ROM yet. Next is M0-1, the horizon ride, the first of three kernel test ROMs (then the town street and the quick-draw showdown). [`HANDOVER.md`](HANDOVER.md) has the detail.
+**Status, 2026-12-08:** design only. The spec ([`SPEC.md`](SPEC.md)) has been reviewed twice, with steering, travel, scale, camp and the trail log settled; prior art ([`PRIOR-ART.md`](PRIOR-ART.md)) and the coming-soon page ([`site/`](site/)) are up. No ROM yet. Next is M0-1, the horizon ride, the first of three kernel test ROMs (then the town street and the quick-draw showdown). The steps are under [Next: M0-1](#next-m0-1-the-horizon-ride) below.
 
 ## The idea in brief
 
@@ -27,6 +27,29 @@ An open-world Western for the **Atari 2600**. Ride a closing frontier across a t
 - [Wake Diver](https://github.com/retroverse-studios/wake-diver) — first-person salvage cartridge built on `atari-lab-kit`.
 - `atari-game-design` — shared RetroVerse game-design notebook, including the open-world pattern (`PATTERN.md`). Not yet published.
 - [Atari Lab Kit](https://github.com/retroverse-studios/atari-lab-kit) — the 96×80 picture, 24-column text, card engine, and 3E 6507 test harness.
+
+## Next: M0-1, the Horizon Ride
+
+Planned steps:
+
+1. **Scaffold like Long Haul.** `python3 ../atari-lab-kit/tools/vendor.py .` copies the kit into `kit/` (check later with `python3 kit/tools/vendor.py --check`). Create `m0/ride/` with `src/`, `tools/`, a `Makefile` and a README, modelled on `../long-haul/m0/galaxy/`.
+2. **The sky.** Scanline colour bands moving through noon, dusk, night, dawn. Confirm a steady 262 lines headless before going on.
+3. **Ground and trail** scrolling as you ride.
+4. **Landmarks:** a mesa, smoke plume and water tower that pan across the screen as you turn through 8 headings and grow as you ride toward a centred one. This is the real test: does smooth panning fit at 60 fps, zero flicker? If not, switch to snap turning and write down why.
+5. **Horse and rider** in the foreground.
+6. **Camp:** stop at night in the same kernel, with a fire and a seated rider, to prove camp needs no kernel of its own.
+7. Judge by eye in Stella, record a GIF, note cycle counts per part in `m0/ride/README.md`.
+
+Then M0-2 (Redwater street) and M0-3 (showdown).
+
+## Working notes: tools and this machine
+
+- **Installed:** `dasm` and `stella` (Homebrew), `python3`.
+- **Headless checker:** Long Haul's `make check` runs `node ~/.claude/skills/atari-2600/scripts/check.mjs` (frames, joystick taps, register watches, screenshots). It is a plain Node script on disk, usable from any tool. The same skill folder has 2600 reference notes; the kit also has its own Python harness in `kit/tools/` (`run_rom.py`, `vcs.py`, `check_page.py`).
+- **dasm include path:** Long Haul's Makefile finds `machines/atari2600` (vcs.h, macro.h) relative to the `dasm` binary. Copy that line.
+- **External exFAT drive:** macOS writes `._*` AppleDouble files next to everything. They are gitignored; ignore them in listings.
+- **`sed` here is GNU sed** (`sed -i`, not `sed -i ''`).
+- **Commits:** the owner asks for each commit and push explicitly. Commit messages so far explain the why in a short body.
 
 ## How this was made
 
