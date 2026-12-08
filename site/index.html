@@ -41,7 +41,7 @@
       <a class="btn" href="https://github.com/retroverse-studios/last-spur/blob/main/SPEC.md">Read the Spec</a>
       <a class="btn" href="#world">Inspect the Cinder Basin</a>
     </div>
-    <p class="sky-note">Background preview: simulated 160×100 NTSC scanline horizon cycling noon → dusk → night, illustrating M0-1 (not captured from ROM yet).</p>
+    <p class="sky-note">Background preview: simulated 160×100 NTSC scanline horizon moving between afternoon, dusk and night, illustrating M0-1 (not captured from ROM yet).</p>
   </div>
 </section>
 
@@ -60,7 +60,7 @@
       <div class="morse" id="morse-line">..-. --- .-.. .-.. --- .-- / .--. --- .-.. . / .---- -----</div>
       <div class="dispatch-text" id="dispatch-copy">
         <strong>02:14 AM — NORTH CIRCUIT</strong><br>
-        "SYNDICATE DEPUTIES RIDING FOR DRY WELL AT DAWN. KEEP OFF THE IRON LINE. — S.M."
+        "SYNDICATE DEPUTIES RIDING FOR DRY WELL AT DAWN. KEEP OFF THE IRON LINE."<br>NO SIGNATURE.
       </div>
       <p style="font-size:0.82rem;margin-bottom:0.4rem">Line checked at dawn: severed clean at Pole 10. No battery on the southern side.</p>
       <p class="hand-note">If you're riding north anyway, take two canteens. — C. Vance, Redwater</p>
@@ -82,7 +82,7 @@
     </article>
     <article class="card">
       <h3>Pure 6507, No ARM</h3>
-      <p>Built on the 3E bankswitching sweet spot: up to 256K of ROM and 32K of RAM, running every line on the console's own 1.19 MHz 6507—compatible with Stella, Harmony, PlusCart, and browser play.</p>
+      <p>Built on the 3E bankswitching sweet spot: up to 256K of ROM and 32K of RAM, running every line on the console's own 1.19 MHz 6507. Aimed at Stella, browser play, and flash carts that take 3E images of this size.</p>
     </article>
   </div>
 </section>
@@ -94,7 +94,7 @@
 
   <div class="map-shell">
     <div class="map-grid">
-      <svg class="basin-svg" viewBox="0 0 420 280" role="img" aria-label="Survey map of the Cinder Basin showing Redwater, the Iron Line, Open Range, and the broken North Spur into the Salt Reach">
+      <svg class="basin-svg" viewBox="0 0 420 280" role="group" aria-label="Survey map of the Cinder Basin showing Redwater, the Iron Line, Open Range, and the broken North Spur into the Salt Reach. Five places can be selected.">
         <!-- Subtle grid -->
         <g stroke="rgba(243,212,155,0.08)" stroke-width="1">
           <line x1="70" y1="0" x2="70" y2="280"/><line x1="140" y1="0" x2="140" y2="280"/>
@@ -117,29 +117,29 @@
         <line x1="204" y1="143" x2="220" y2="143" stroke="#a83c26" stroke-width="2.5"/>
 
         <!-- Nodes -->
-        <g class="map-node" data-id="redwater" tabindex="0">
+        <g class="map-node" data-id="redwater" tabindex="0" role="button" aria-label="Redwater">
           <circle cx="212" cy="206" r="6" fill="#f2b45a"/>
           <text x="224" y="209" fill="#f3e6d3" font-family="IBM Plex Mono, monospace" font-size="10">REDWATER</text>
         </g>
-        <g class="map-node" data-id="pole10" tabindex="0">
+        <g class="map-node" data-id="pole10" tabindex="0" role="button" aria-label="Pole Ten, the break">
           <circle cx="212" cy="143" r="6" fill="#a83c26"/>
           <text x="224" y="146" fill="#f2b45a" font-family="IBM Plex Mono, monospace" font-size="10">POLE 10 (BREAK)</text>
         </g>
-        <g class="map-node" data-id="drywell" tabindex="0">
+        <g class="map-node" data-id="drywell" tabindex="0" role="button" aria-label="Dry Well Canyon">
           <circle cx="96" cy="126" r="5.5" fill="#b59d86"/>
           <text x="108" y="129" fill="#b59d86" font-family="IBM Plex Mono, monospace" font-size="9.5">DRY WELL CANYON</text>
         </g>
-        <g class="map-node" data-id="ironfort" tabindex="0">
+        <g class="map-node" data-id="ironfort" tabindex="0" role="button" aria-label="East Spur Depot">
           <circle cx="348" cy="204" r="5.5" fill="#d97a38"/>
           <text x="278" y="232" fill="#d97a38" font-family="IBM Plex Mono, monospace" font-size="9.5">EAST SPUR DEPOT</text>
         </g>
-        <g class="map-node" data-id="saltreach" tabindex="0">
+        <g class="map-node" data-id="saltreach" tabindex="0" role="button" aria-label="The Salt Reach, end of the wire">
           <circle cx="212" cy="60" r="6" fill="none" stroke="#f2b45a" stroke-width="2"/>
           <text x="224" y="64" fill="#f2b45a" font-family="IBM Plex Mono, monospace" font-size="10">END OF THE WIRE?</text>
         </g>
       </svg>
 
-      <div class="map-note" id="map-note">
+      <div class="map-note" id="map-note" aria-live="polite">
         <span class="tag" id="note-tag">Rail Terminus · Live Circuit</span>
         <h3 id="note-title">Redwater (The Last Spur)</h3>
         <p id="note-body">Where the Syndicate's iron track ran out of money and patience. Depot, saloon, sheriff, livery, and the brass sounder that started clicking out messages from a dead line.</p>
@@ -171,7 +171,7 @@
     <tbody>
       <tr>
         <td>Scaffold</td>
-        <td>Spec, prior art, open-world pattern, coming-soon site</td>
+        <td>Spec, prior art, coming-soon site</td>
         <td><span class="status-badge">Done</span></td>
       </tr>
       <tr>
@@ -269,6 +269,8 @@
     b: (i % 3) * 0.3 + 0.4
   }));
 
+  // People who ask for reduced motion get one still frame.
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let t = 0;
   function draw() {
     t += 0.0022;
@@ -356,7 +358,7 @@
       ctx.fillRect(px - Math.round(2 + d * 5), py - ph + Math.round(ph * 0.2), Math.round(5 + d * 10), 1);
     }
 
-    requestAnimationFrame(draw);
+    if (!still) requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
 })();
@@ -386,7 +388,7 @@ const notes = {
   saltreach: {
     tag: "Uncharted North · End of the Spur",
     title: "The Salt Reach",
-    body: "Two days of dry alkali flats. Mercer's survey marked it empty and snapped the poles behind him. Whatever is still keying the northern line sits somewhere past the mirage."
+    body: "Two days of dry alkali flats. Mercer's survey marked it empty and cut the wire behind him. Whatever is still keying the northern line sits somewhere past the mirage."
   }
 };
 

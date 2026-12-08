@@ -1,12 +1,12 @@
-# Handover, 2026-12-06
+# Handover, 2026-12-06 (updated 2026-12-08)
 
 Where *Last Spur* stands, for whoever (or whichever tool) picks it up next.
 
 ## State in one line
 
-Design only. The spec is reviewed and pushed; no code, no ROM, no `kit/`, no `m0/` yet. Next job: **M0-1, the Horizon Ride test ROM.**
+Design only. The spec is reviewed; no code, no ROM, no `kit/`, no `m0/` yet. Next job: **M0-1, the Horizon Ride test ROM.**
 
-`main` is clean and level with `origin` (`git@github.com:retroverse-studios/last-spur.git`) at `3863e74`. The site in `site/` deploys to GitHub Pages on push; the last deploy passed.
+`origin` is `git@github.com:retroverse-studios/last-spur.git`. The audit fixes of 2026-12-08 (below) are in the working tree, not yet committed or pushed. The site in `site/` deploys to GitHub Pages on push; the last deploy passed.
 
 ## Read first
 
@@ -27,14 +27,27 @@ Design only. The spec is reviewed and pushed; no code, no ROM, no `kit/`, no `m0
 - **Travel:** free ride (~20 s a sector), gallop (2×, costs stamina and water), trail ride (fast travel to known places; time passes in full; encounters or new sightings interrupt), and rail between southern depots (the wire beats the train). No magic. Speeds are M1 targets.
 - **Prior art:** Gunfight is by Manuel Polik; Stampede re-described; Desperado dropped (could not confirm it exists).
 
+## Decided in the audit of 2026-12-08
+
+These were made to close holes the audit found. They are proposals written into the spec as targets; the owner has not yet read them one by one.
+
+- **Scale:** a day and night is about 4 minutes of play (6 sectors of daylight); alkali is half pace with no gallop; the Salt Reach is the 4 northern rows, which makes it a two-day crossing.
+- **How the dispatch is sent:** Mercer's wire is whole from Pole Ten to the valley. A splicer camped near the pole bridges the break every third night. Nobody crosses the Reach to send.
+- **Camp** is the Ride kernel standing still, not a fourth kernel. M0-1 proves it as its last step.
+- **Trail log:** an 80-bit, 25-digit password of coarse values; the SaveKey keeps the full save. Heat is two values, wire and range. The password drops the sketched map.
+- **Cartridge stays 256K;** the aim is depth, and 512K only if the build overflows.
+- **Cut scenes:** 12 to 16 short scenes of 96×80 stills and cards at the story's turning points (owner's decision).
+- **Companion book:** a printed in-world lore book, drafted before the card text; it never explains the ghost dispatch and the game never needs it (owner's decision). Its form is Open question 16.
+- **Docs and site:** pattern links unlinked (the `atari-game-design` notebook is not published), spoiler warnings added, a How this was made note in the README, site accessibility and wording fixes.
+
 ## Still open (SPEC.md, Open questions)
 
-Items 1–4 are from the first draft; 5–15 came from this session's review, each with a proposal. The ones that matter soonest:
+Items 1–4 are from the first draft; 5–15 came from the 12-06 review, each with a proposal. The ones that matter soonest:
 
-- **5. Trail log over budget.** The pattern now wants ≤80 bits; the spec's table is ~134.
-- **7. Scale.** Day length in real time; how far away a landmark first shows.
+- **5. Trail log.** Budgeted; still to judge whether losing the map on a password restore is acceptable.
+- **7. Scale.** How far away a landmark first shows.
 - **8. Failure.** What losing a duel or running dry does.
-- **9. Bounty heat is local** but the log stores one value.
+- **9. Bounty heat.** What happens to shared heat when a cut span splits the Iron Line.
 - **11–12. Story motive.** Why the dispatches start now, and why the Syndicate wants the Salt Reach (proposal: Mercer's spring is the only water stop).
 
 None of these block M0-1.
@@ -48,7 +61,8 @@ Planned steps:
 3. **Ground and trail** scrolling as you ride.
 4. **Landmarks:** a mesa, smoke plume and water tower that pan across the screen as you turn through 8 headings and grow as you ride toward a centred one. This is the real test: does smooth panning fit at 60 fps, zero flicker? If not, switch to snap turning and write down why.
 5. **Horse and rider** in the foreground.
-6. Judge by eye in Stella, record a GIF, note cycle counts per part in the README.
+6. **Camp:** stop at night in the same kernel, with a fire and a seated rider, to prove camp needs no kernel of its own.
+7. Judge by eye in Stella, record a GIF, note cycle counts per part in the README.
 
 Then M0-2 (Redwater street) and M0-3 (showdown).
 

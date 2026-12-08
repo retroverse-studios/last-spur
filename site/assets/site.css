@@ -331,7 +331,9 @@ p strong, li strong { color: var(--ink); }
 
 .map-node { cursor: pointer; }
 .map-node circle { transition: r 0.15s, fill 0.15s; }
-.map-node:hover circle { r: 8; }
+.map-node:hover circle, .map-node:focus-visible circle { r: 8; }
+.map-node:focus-visible { outline: 2px solid #f2b45a; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .map-node circle { transition: none; } }
 
 .map-note {
   background: var(--bg-elev);
