@@ -19,6 +19,7 @@ An open-world Western for the **Atari 2600**. Ride a closing frontier across a t
 | --- | --- |
 | [`SPEC.md`](SPEC.md) | Specification: screens, territory, factions, the wire rule, travel, the mainline story, M0–M7 milestones. **Spoils the main story and its ending** |
 | [`PRIOR-ART.md`](PRIOR-ART.md) | Commercial open-world inspirations, classic & homebrew Atari 2600 precedents, and what we claim is new |
+| [`AI-USE.md`](AI-USE.md) | Which parts generative AI models made, what Michael did, and how the work is checked |
 | [`site/`](site/) | Coming-soon landing page, published to GitHub Pages |
 
 ## Related
@@ -51,9 +52,13 @@ Then M0-2 (Redwater street) and M0-3 (showdown).
 - **`sed` here is GNU sed** (`sed -i`, not `sed -i ''`).
 - **Commits:** the owner asks for each commit and push explicitly. Commit messages so far explain the why in a short body.
 
-## How this was made
+## Who made this, and how
 
-The design documents and site were drafted with the help of generative AI models. Michael Borck reviewed, edited and approved everything here.
+I have followed the Atari 2600 scene for years, mostly from the edges, and I am not an expert on this machine. The people credited in [`PRIOR-ART.md`](PRIOR-ART.md) are.
+
+Working with generative AI models lets me make things I could not make on my own. The specification and the site here were drafted by generative AI models under my direction, and the code, pictures and sound will be made the same way. I review, edit and approve the work. [`AI-USE.md`](AI-USE.md) says which parts the models made and how the work is checked.
+
+More of what I make this way is at [2600.retroverse.studio](https://2600.retroverse.studio/) and [worlds.retroverse.studio](https://worlds.retroverse.studio/), and I wrote about the method in [*Design the Game, Direct the AI*](https://michael-borck.github.io/design-the-game-direct-ai/).
 
 ## Licence
 
