@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 
 ## Where the project is
 
-*Last Spur* is a design so far: a specification, a list of prior art, and a coming-soon web page. There is no code, no ROM, no artwork and no sound yet.
+*Last Spur* has a reviewed specification, a list of prior art, a coming-soon web page, a vendored copy of `atari-lab-kit` in [`kit/`](kit/), all three M0 colour-kernel test ROMs ([`m0/ride/`](m0/ride/), [`m0/street/`](m0/street/), [`m0/showdown/`](m0/showdown/) — including the first TIA audio), and the complete **M1 Python reference model** in [`model/`](model/). The full 256K 3E game cartridge (M2+) has not been started yet.
 
 ## What generative AI models did
 
@@ -12,6 +12,8 @@ Some people in the Atari 2600 scene would rather not play or support games made 
 - Proposed many of the spec's details, among them the travel speeds, the length of a day, how the dead wire is made to talk, and the 80-bit trail log.
 - Reviewed the spec for holes and contradictions, and wrote the fixes.
 - Built the web page in [`site/`](site/), including the moving horizon at the top. That horizon is a drawing made in the browser. It is not captured from a ROM.
+- Wrote the 6507 assembly, lookup tables, pixel art, TIA sound effects (M0-3 wind, heartbeat, draw snap, gunshot), headless cycle-exact tests, TIA frame capture scripts, and documentation for all three M0 test ROMs ([`m0/ride/`](m0/ride/), [`m0/street/`](m0/street/), [`m0/showdown/`](m0/showdown/)).
+- Wrote the M1 Python reference model, 80-bit / 25-digit trail log codec, automated Story and Free-Roam riders, and 500-seed test suite in [`model/`](model/).
 
 More than one model was used.
 
@@ -29,9 +31,9 @@ The tools the game will be built and run with were written by people: the [dasm]
 
 ## How the work is checked
 
-- Nothing here has run on a console yet, so nothing has been tested.
-- The first test ROMs will be judged by eye in Stella and on a real Atari 2600, and counted by a program to confirm every frame is 262 TV lines.
-- A model of the whole game in Python will then be played by automated riders across 500 or more territories, to show the story can be finished.
+- Michael Borck checks every game by playing it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build (starting with M0-1, M0-2, and M0-3, played in Stella) and again when finished, with UnoCart and Wi-Fi cartridge testing planned next. I do not review the code line by line; the automated checks below do that job.
+- All three M0 test ROMs ([`m0/ride/`](m0/ride/), [`m0/street/`](m0/street/), [`m0/showdown/`](m0/showdown/)) are checked by cycle-exact 6507 tests (`make test`, running `kit/tools/vcs.py`): 628 frames for M0-1, 629 frames for M0-2, and 1,083 frames for M0-3 — all locked to 262 scanlines with zero bad reads, zero bad writes, and zero timer overruns.
+- The M1 Python reference model ([`model/`](model/)) is checked by automated tests (`python3 -m model.test_model` and `python3 -m model.sim`): 500/500 story seeds completed across both endings (`SPLICE` and `PULL`), 100 free-roam bounty & wire seeds, Salt Reach invariants across 500 seeds, telegraph circuit splitting and witness delivery, and 80-bit / 25-digit Trail Log round-trip and tamper rejection.
 - The authors, publishers and years in the prior-art list were checked in review. Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/last-spur/issues) or send a pull request.
 
 ## The project history

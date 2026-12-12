@@ -2,7 +2,7 @@
 
 An open-world Western for the **Atari 2600**. Ride a closing frontier across a territory too wide to see at once: steer by mesa and camp smoke under a shifting NTSC sky, ride into rail towns, camp at dusk, survive quick-draw showdowns, and live with a law that travels only as fast as a rider or a working telegraph wire.
 
-**Status, 2026-12-08:** design only. The spec ([`SPEC.md`](SPEC.md)) has been reviewed twice, with steering, travel, scale, camp and the trail log settled; prior art ([`PRIOR-ART.md`](PRIOR-ART.md)) and the coming-soon page ([`site/`](site/)) are up. No ROM yet. Next is M0-1, the horizon ride, the first of three kernel test ROMs (then the town street and the quick-draw showdown). The steps are under [Next: M0-1](#next-m0-1-the-horizon-ride) below.
+**Status, 2026-12-12:** M0 and M1 complete. All three 262-line colour kernel test ROMs are built and verified in Stella and headless 6507 ([`m0/ride/`](m0/ride/), [`m0/street/`](m0/street/), [`m0/showdown/`](m0/showdown/)), and the M1 Python reference model ([`model/`](model/)) passes 500/500 story seeds, 100 free-roam seeds, wire/witness checks, and 80-bit Trail Log tests. Next is **Lore** (companion book first draft) and **M2** (the 256K 3E cartridge: seeded 16×16 Cinder Basin, 96×80 territory map, and Horizon Ride matching the model).
 
 ## The idea in brief
 

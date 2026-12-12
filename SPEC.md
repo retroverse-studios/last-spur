@@ -23,7 +23,7 @@ Every screen fits inside a 2K ROM slice of the 3E cartridge. Kinetic screens run
 
 | Screen | Rendering | What |
 | --- | --- | --- |
-| **Title** | Colour / 96×80 | Set out, resume from trail log, territory seed |
+| **Title** | Colour / 96×80 | Set out, resume from trail log, territory seed, options (96×80 scanlines vs. flicker) |
 | **The Ride** | 60fps Colour Horizon | Forward frontier ride (*Enduro*-lineage): compass bearing, shifting NTSC day/night sky, ground scroll, approaching landmarks (mesa, smoke, town, rider), horse stamina & water |
 | **Town Street** | 60fps Colour Side-View | Walk or ride along a single-screen main street (saloon, sheriff, telegraph depot, livery, general store); hitch horse and step through any door |
 | **Interior / Depot** | 96×80 Still + 1 live detail | Saloon, telegraph office, sheriff, general store: still picture with one living detail (a blinking lamp, ticking sounder, swaying sign) + 24-column menu/card |
@@ -41,7 +41,7 @@ Every screen fits inside a 2K ROM slice of the 3E cartridge. Kinetic screens run
 - **SELECT:** Opens or steps overlays on the map (wire status, wanted heat, landmarks) or cycles saddlebag tabs at camp.
 - **RESET:** Returns to the title screen.
 - **Colour/B&W switch:** Tactile field tool (**Open**: wire-tap / lantern toggle at night or camp, following *Wake Diver*'s console-switch physicality).
-- **Left difficulty switch:** Toggles the 96×80 mode between scanlines and flicker at any time.
+- **Left difficulty switch (and Options menu):** Toggles the 96×80 mode between scanlines and flicker at any time, also reachable by joystick from an in-game Options screen (so players on emulators, handhelds, or consoles without convenient switches can choose too).
 - **12-key keypad (optional):** Supported in port 2 for entering trail logs, with an on-screen stick keypad always available.
 
 ## The territory: the Cinder Basin
@@ -266,6 +266,7 @@ Before writing game logic, build three tiny 262-line test ROMs and judge them by
 - **Cartridge size (2026-12-08):** Stays at 256K. The aim is depth: more written content, a deeper story, cut scenes. Move to 512K only if the build shows the content overflowing; a 3E image uses only the slices it needs, so that is a build setting, not a redesign.
 - **Cut scenes (2026-12-08):** 12 to 16 short scenes of 96×80 stills and cards, at the story's turning points.
 - **Companion book (2026-12-08):** A printed, in-world lore book, written before the card text, that never gives away the ghost dispatch and is never needed to finish the game.
+- **Display options (2026-12-12):** The 96×80 scanlines-vs.-flicker choice is exposed both on the Left difficulty switch and on an in-game Options screen reachable by joystick. 48-pixel banners on colour kernels render solid at 60 fps with zero flicker.
 
 ## Open questions
 
