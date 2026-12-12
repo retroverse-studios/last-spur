@@ -21,7 +21,7 @@ I chose the game and its setting, directed the work, and decided what went in: t
 
 ## What comes next
 
-The code, the pictures, the sound and the manual will be made the same way: by generative AI models under my direction, then reviewed by me. Each will be listed here when it exists, with what the models did and what I did. The companion book will be listed here too.
+The code, the pictures, the sound and the manual will be made the same way: by generative AI models under my direction. I will check them by playing the game in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600. I do not review code line by line; automated checks will do that job. Each will be listed here when it exists, with what the models did and what I did. The companion book will be listed here too.
 
 ## What AI did not make
 
@@ -32,7 +32,7 @@ The tools the game will be built and run with were written by people: the [dasm]
 - Nothing here has run on a console yet, so nothing has been tested.
 - The first test ROMs will be judged by eye in Stella and on a real Atari 2600, and counted by a program to confirm every frame is 262 TV lines.
 - A model of the whole game in Python will then be played by automated riders across 500 or more territories, to show the story can be finished.
-- The authors, publishers and years in the prior-art list were checked in review. Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/last-spur/issues).
+- The authors, publishers and years in the prior-art list were checked in review. Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/last-spur/issues) or send a pull request.
 
 ## The project history
 
