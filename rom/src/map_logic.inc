@@ -65,7 +65,20 @@ MapWorkImpl
         bne .ret_cmp
         txa
         FAR_A SL_BASIN, DecodeSector
-        jmp .ret_go
+        lda m_flags
+        and #$20                ; F:TOWN -> enter Town Street!
+        beq .ret_go
+        lda sec_lm
+        ldy #ST_TOWN_ID
+        jsr StWriteByte
+        lda #36
+        ldy #ST_STREET_X
+        jsr StWriteByte
+        lda #0
+        sta m_flags
+        lda #ROOM_STREET
+        sta nextroom
+        rts
 .ret_cmp
         FAR SL_BASIN, MakeCamp
 .ret_go lda #0
@@ -126,7 +139,7 @@ MapWorkImpl
         rts
 
 .chk_fire
-        ; FIRE -> F:RIDE (bit 1), F:CAMP (bit 4), or F:BACK (return to Ride)!
+        ; FIRE -> F:RIDE (b1), F:TOWN (b5), F:CAMP (b4), or F:BACK (auto-face cursor -> Ride)!
         lda btnNew
         and #$80
         beq .chk_joy
@@ -134,9 +147,13 @@ MapWorkImpl
         and #$02
         bne .go_ride
         lda m_flags
-        and #$10
-        beq .go_back
-        lda #$90                ; bit 7 = return to Ride + bit 4 = MakeCamp here!
+        and #$30                ; bit 5 (F:TOWN) or bit 4 (F:CAMP)?
+        bne .go_exit
+        ; F:BACK: if cursor is on another square, auto-face toward cursor!
+        jsr AutoFaceCursor
+        lda #0
+.go_exit
+        ora #$80                ; bit 7 = seek LFSR & exit Map
         sta m_flags
         rts
 .go_ride
@@ -145,10 +162,6 @@ MapWorkImpl
         lda #0
         sta m_tr_tmr
         sta m_tr_dir
-        rts
-.go_back
-        lda #$80
-        sta m_flags
         rts
 
 .chk_joy
@@ -196,6 +209,48 @@ MapWorkImpl
         ora m_flags
         sta m_flags
 .do_bg  jmp MapBuildWork
+
+; AutoFaceCursor: if (curx, cury) != (px, py), sets az to cardinal N/E/S/W toward cursor
+; and sets gflags bit 5 ($20) so Horizon Ride flashes "HEAD: ..." on entry!
+        SUBROUTINE
+AutoFaceCursor
+        lda curx
+        sec
+        sbc px
+        sta r0                  ; signed dx
+        bpl .dxp
+        eor #$FF
+        clc
+        adc #1
+.dxp    sta r2                  ; |dx|
+        lda cury
+        sec
+        sbc py
+        sta r1                  ; signed dy
+        bpl .dyp
+        eor #$FF
+        clc
+        adc #1
+.dyp    sta t0                  ; |dy|
+        ora r2
+        beq .done               ; same square -> keep existing az!
+        lda r2
+        cmp t0
+        bcc .vert               ; |dx| < |dy| -> face N or S
+        lda #64                 ; East
+        bit r0
+        bpl .set_az
+        lda #192                ; West
+        bne .set_az
+.vert   lda #128                ; South
+        bit r1
+        bpl .set_az
+        lda #0                  ; North
+.set_az sta az
+        lda gflags
+        ora #$20                ; flash "HEAD: ..." banner on Ride entry!
+        sta gflags
+.done   rts
 
 ; ------------------------------------------------------------------ Trail Ride Engine
         SUBROUTINE
@@ -342,7 +397,7 @@ MapBuildWork
 .dec_go pla
         FAR_A SL_BASIN, DecodeSector
         lda m_flags
-        and #$E9                ; clear bit 4 (camp), bit 2 (decode), bit 1 (valid)
+        and #$C9                ; clear b5 (town), b4 (camp), b2 (decode), b1 (valid)
         sta m_flags
         lda curx
         cmp px
@@ -350,6 +405,13 @@ MapBuildWork
         lda cury
         cmp py
         bne .diff_pos
+        ; On own square: if standing in a town, offer F:TOWN!
+        lda sec_lm
+        cmp #LM_TOWNS
+        bcs .same_ok
+        lda #$20
+        bne .set_f
+.same_ok
         rts
 .diff_pos
         jsr CurSecIdx
@@ -575,99 +637,10 @@ MapDrawSpanColor
         sta m_x1
         lda MpSpanY1,x
         sta m_y1
-        jmp MapBresenham
+        FAR SL_MAP, MapBresenham
 .skip   rts
 
 MpSpanBit .byte $01,$02,$04,$08,$10,$20,$40,$80
-
-        SUBROUTINE
-MapBresenham
-        lda m_x1
-        sec
-        sbc m_x0
-        bcs .xp
-        eor #$FF
-        clc
-        adc #1
-        sta m_dx
-        lda #$FF
-        sta m_sx
-        jmp .cy
-.xp     sta m_dx
-        lda #1
-        sta m_sx
-.cy     lda m_y1
-        sec
-        sbc m_y0
-        bcs .yp
-        eor #$FF
-        clc
-        adc #1
-        sta m_dy
-        lda #$FF
-        sta m_sy
-        jmp .go
-.yp     sta m_dy
-        lda #1
-        sta m_sy
-.go     lda m_dx
-        cmp m_dy
-        bcc .steep
-        lda m_dx
-        lsr
-        sta m_err
-.sh_l   ldx m_x0
-        ldy m_y0
-        lda #$01
-        jsr MapPlotCell
-        lda m_x0
-        cmp m_x1
-        beq .done
-        clc
-        adc m_sx
-        sta m_x0
-        lda m_err
-        sec
-        sbc m_dy
-        bcs .sh_ok
-        clc
-        adc m_dx
-        sta m_err
-        lda m_y0
-        clc
-        adc m_sy
-        sta m_y0
-        jmp .sh_l
-.sh_ok  sta m_err
-        jmp .sh_l
-.steep  lda m_dy
-        lsr
-        sta m_err
-.st_l   ldx m_x0
-        ldy m_y0
-        lda #$01
-        jsr MapPlotCell
-        lda m_y0
-        cmp m_y1
-        beq .done
-        clc
-        adc m_sy
-        sta m_y0
-        lda m_err
-        sec
-        sbc m_dx
-        bcs .st_ok
-        clc
-        adc m_dy
-        sta m_err
-        lda m_x0
-        clc
-        adc m_sx
-        sta m_x0
-        jmp .st_l
-.st_ok  sta m_err
-        jmp .st_l
-.done   rts
 
 ; ------------------------------------------------------------------ Solid 48px Banner Builders
 MP_BSTR = ban_buf + 18
@@ -704,11 +677,21 @@ BuildMapBan2
 
         lda m_flags
         and #$02
-        beq .b2_chk_c
+        beq .b2_chk_t
         lda #$1E                ; bright gold -> F:RIDE!
         sta m_b2_col
         lda #<StrFRide
         ldx #>StrFRide
+        jmp .b2_copy6
+
+.b2_chk_t
+        lda m_flags
+        and #$20
+        beq .b2_chk_c
+        lda #$1E                ; bright gold -> F:TOWN!
+        sta m_b2_col
+        lda #<StrFTown
+        ldx #>StrFTown
         jmp .b2_copy6
 
 .b2_chk_c
@@ -866,6 +849,7 @@ StrRiding12 .byte "TRAIL RIDING"
 StrFRide    .byte "F:RIDE"
 StrFBack    .byte "F:BACK"
 StrCamp6    .byte "F:CAMP"
+StrFTown    .byte "F:TOWN"
 StrOf8Ok    .byte "/8 OK"
 StrSalt7    .byte "SALTRCH"
 StrUnk7     .byte "UNKNOWN"

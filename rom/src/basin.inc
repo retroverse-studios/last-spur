@@ -315,19 +315,20 @@ BasinNewGame
         lda #0
         sta az                  ; facing North toward the Dead Line!
         sta tick
-        sta gear                ; horse=0, canteen=0
-        ldy #ST_TOOLS
-        jsr StWriteByte
-        ldy #ST_HEAT
-        jsr StWriteByte
-        ldy #ST_OVL
-        jsr StWriteByte
-        ldy #ST_CASH_HI
-        jsr StWriteByte
+        sta gear                ; horse=0, canteen=0 (StClear already zeroed RAM_STATE!)
         lda #1
         sta day
         lda #35
         ldy #ST_CASH_LO
+        jsr StWriteByte
+        lda #$11                ; rep_iron=1, rep_range=1 (matching model/game.py)
+        ldy #ST_REP
+        jsr StWriteByte
+        lda #$FF                ; no active delivery job
+        ldy #ST_JOB_DST
+        jsr StWriteByte
+        lda #36                 ; default Town Street entry X
+        ldy #ST_STREET_X
         jsr StWriteByte
         lda HorseStam           ; 8
         sta stamina
@@ -695,4 +696,159 @@ TrailNextDir
         rts
 .low    lda #1
         clc
+        rts
+
+; ------------------------------------------------------------------ Cash & XP Helpers (M3)
+; BasinAddCash: adds 8-bit A dollars to 16-bit ST_CASH, clamped to CASH_MAX ($0276 = 630).
+        SUBROUTINE
+BasinAddCash
+        sta r0
+        ldy #ST_CASH_LO
+        jsr StReadByte
+        clc
+        adc r0
+        sta r0
+        ldy #ST_CASH_HI
+        jsr StReadByte
+        adc #0
+        sta r1
+        ; Clamp to CASH_MAX ($0276 = 630)
+        cmp #CASH_MAX_HI
+        bcc .ok
+        bne .clamp
+        lda r0
+        cmp #CASH_MAX_LO
+        bcc .ok
+.clamp  lda #CASH_MAX_LO
+        sta r0
+        lda #CASH_MAX_HI
+        sta r1
+.ok     lda r0
+        ldy #ST_CASH_LO
+        jsr StWriteByte
+        lda r1
+        ldy #ST_CASH_HI
+        jsr StWriteByte
+        rts
+
+; BasinSubCash: tries to subtract 16-bit (A=lo, X=hi) from ST_CASH.
+; Out: Carry SET if affordable & deducted; Carry CLEAR if insufficient funds!
+        SUBROUTINE
+BasinSubCash
+        sta r0
+        stx r1
+        ldy #ST_CASH_LO
+        jsr StReadByte
+        sec
+        sbc r0
+        sta r0
+        ldy #ST_CASH_HI
+        jsr StReadByte
+        sbc r1
+        bcc .no
+        sta r1
+        lda r0
+        ldy #ST_CASH_LO
+        jsr StWriteByte
+        lda r1
+        ldy #ST_CASH_HI
+        jsr StWriteByte
+        sec
+        rts
+.no     clc
+        rts
+
+; BasinAddXP: adds A to ST_XP (clamped 255) and recomputes ST_RANK (0..4) from RankXP.
+        SUBROUTINE
+BasinAddXP
+        sta r0
+        ldy #ST_XP
+        jsr StReadByte
+        clc
+        adc r0
+        bcc .nc
+        lda #$FF
+.nc     ldy #ST_XP
+        jsr StWriteByte
+        sta r0
+        ldx #4
+.rlp    lda r0
+        cmp RankXP,x
+        bcs .gotr
+        dex
+        bne .rlp
+.gotr   txa
+        ldy #ST_RANK
+        jsr StWriteByte
+        rts
+
+; ------------------------------------------------------------------ 40-Col Ridge Packer (in SL_BASIN)
+        EMIT_RIDGE_PROF
+
+        SUBROUTINE
+PackOneTier
+        stx t0
+        inx
+        stx r0                  ; threshold = tier + 1
+        lda az
+        lsr
+        lsr
+        sta r1
+
+        ldy #4
+        jsr PackRor
+        ldx t0
+        sta rl0,x
+        ldy #8
+        jsr PackRol
+        ldx t0
+        sta rl1,x
+        ldy #8
+        jsr PackRor
+        ldx t0
+        sta rl2,x
+        ldy #4
+        jsr PackRor
+        ldx t0
+        sta rr0,x
+        ldy #8
+        jsr PackRol
+        ldx t0
+        sta rr1,x
+        ldy #8
+        jsr PackRor
+        ldx t0
+        sta rr2,x
+        rts
+
+        SUBROUTINE
+PackRor lda #0
+        sta r2
+.l      ldx r1
+        lda RidgeProf,x
+        cmp r0
+        ror r2
+        inc r1
+        lda r1
+        and #63
+        sta r1
+        dey
+        bne .l
+        lda r2
+        rts
+
+        SUBROUTINE
+PackRol lda #0
+        sta r2
+.l      ldx r1
+        lda RidgeProf,x
+        cmp r0
+        rol r2
+        inc r1
+        lda r1
+        and #63
+        sta r1
+        dey
+        bne .l
+        lda r2
         rts

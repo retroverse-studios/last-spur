@@ -2,7 +2,6 @@
 ; real Cinder Basin horizon landmark projector, Water/Stamina gauge builder,
 ; and dynamic 12-char solid 48-pixel banner builder (SL_RIDE_LOGIC).
 
-        EMIT_RIDGE_PROF
         EMIT_RIDE_LM_POS
 
 ; ------------------------------------------------------------------ RideInitImpl
@@ -32,16 +31,27 @@ RideInitImpl
         lda #$01                ; bit 0 = rebuild 48px banner immediately!
         sta rd_hud
         bit gflags              ; arrived from Map's F:CAMP? Show "CAMPED  DAWN"!
-        bpl .no_ic
+        bpl .chk_hf
         lda #2
         sta rd_msg
         lda #100
+        sta rd_mtmr
+        bne .no_ic
+.chk_hf lda gflags              ; arrived from Map cursor auto-face? Flash "HEAD: ..."!
+        and #$20
+        beq .no_ic
+        lda gflags
+        and #$DF
+        sta gflags
+        lda #5
+        sta rd_msg
+        lda #55
         sta rd_mtmr
 .no_ic
         jsr UpdateSkyGnd
         jsr UpdateGauges
         ldx #0
-        jmp PackOneTier         ; Tier 0 now (~1,150 cyc); Tier 1/2 & Landmarks next frames!
+        jmp CallPackTier        ; Tier 0 now (~1,150 cyc); Tier 1/2 & Landmarks next frames!
 
 ; ------------------------------------------------------------------ RideWorkImpl
 ; A = 0 (VBLANK, fresh input) or 1 (Overscan).
@@ -84,21 +94,51 @@ RideWorkImpl
 
 .chk_mtmr
         lda rd_mtmr
-        beq .chk_camp
+        beq .chk_tp
         dec rd_mtmr
         bne .chk_camp
         lda #$01                ; message expired -> rebuild 48px banner!
         ora rd_hud
         sta rd_hud
+        bne .chk_camp
+.chk_tp ; Standing in a town (not camped)? Toggle banner between name & "FIRE: TOWN! "!
+        bit gflags
+        bmi .chk_camp
+        lda sec_lm
+        cmp #LM_TOWNS
+        bcs .chk_camp
+        lda frame
+        and #$7F
+        beq .tp_tog
+        cmp #$50
+        bne .chk_camp
+.tp_tog lda #$01
+        ora rd_hud
+        sta rd_hud
 
 .chk_camp
-        ; DOWN or FIRE (fresh press): toggle Camp mode!
+        ; DOWN: toggle Camp mode anywhere!
         lda joyNew
         and #$20                ; DOWN
         bne .do_camp
+        ; FIRE: if camped -> break camp; if standing in an Iron Line town -> ENTER TOWN STREET!
+        ; Otherwise -> Make Camp!
         lda btnNew
         and #$80                ; FIRE
         beq .chk_pan
+        bit gflags
+        bmi .break_camp
+        lda sec_lm
+        cmp #LM_TOWNS
+        bcs .do_camp
+        ldy #ST_TOWN_ID
+        jsr StWriteByte
+        lda #36
+        ldy #ST_STREET_X
+        jsr StWriteByte
+        lda #ROOM_STREET
+        sta nextroom
+        rts
 .do_camp
         bit gflags
         bmi .break_camp
@@ -114,6 +154,10 @@ RideWorkImpl
         jmp .part0_end
 
 .break_camp
+        jsr ClearCamp
+        jmp .part0_end
+
+ClearCamp
         lda gflags
         and #$7F
         sta gflags
@@ -121,25 +165,51 @@ RideWorkImpl
         sta rd_mtmr
         lda #$01
         sta rd_hud
-        jsr UpdateSkyGnd
-        jmp .part0_end
+        jmp UpdateSkyGnd
 
 .chk_pan
         lda joy
-        and #$40                ; LEFT
-        beq .chk_rt
-        lda az
-        sec
-        sbc #2
-        sta az
-        jmp .chk_up
-.chk_rt lda joy
-        and #$80                ; RIGHT
+        and #$C0                ; LEFT ($40) or RIGHT ($80)?
         beq .chk_up
         lda az
         clc
+        adc #32
+        rol
+        rol
+        rol
+        and #3
+        sta r0                  ; previous cardinal dir (0..3)
+        lda joy
+        and #$40                ; LEFT
+        beq .pan_r
+        lda az
+        sec
+        sbc #2
+        jmp .pan_st
+.pan_r  lda az
+        clc
         adc #2
-        sta az
+.pan_st sta az
+        clc
+        adc #32
+        rol
+        rol
+        rol
+        and #3
+        cmp r0
+        bne .pan_h
+        lda rd_mtmr
+        beq .pan_h
+        lda rd_msg
+        cmp #5
+        beq .pan_tm
+.pan_h  lda #5                  ; "HEAD: NORTH/EAST/SOUTH/WEST"
+        sta rd_msg
+        lda #$01
+        ora rd_hud
+        sta rd_hud
+.pan_tm lda #45                 ; ~0.75s heading display after stopping turn
+        sta rd_mtmr
 
 .chk_up ; UP: ride forward! (breaks camp if camped)
         lda joy
@@ -148,14 +218,7 @@ RideWorkImpl
         jmp .part0_end
 .do_up  bit gflags
         bpl .riding_fwd
-        lda gflags
-        and #$7F
-        sta gflags
-        lda #0
-        sta rd_mtmr
-        lda #$01
-        sta rd_hud
-        jsr UpdateSkyGnd
+        jsr ClearCamp
 .riding_fwd
         ; Alkali drags at half speed (1 vs 2)!
         lda sec_attr
@@ -201,11 +264,8 @@ RideWorkImpl
         ; Pack ridge Tier 0 on even frames, Tier 1 on odd frames (<= 1,150 cycles -> tons of VBLANK margin!)
         lda frame
         and #1
-        bne .p0_t1
-        ldx #0
-        jmp PackOneTier
-.p0_t1  ldx #1
-        jmp PackOneTier
+        tax
+        jmp CallPackTier
 
 ; --- Part 1 (Overscan, 29-30 lines = ~2,176 cycles): 4 ultra-light phases (<= 1,580 cyc each!) ---
 ;   frame&3 == 0: PackOneTier(2)              (~1,150 cyc)
@@ -232,7 +292,8 @@ RideWorkImpl
         beq .p1_done
         jmp ProjectLandmarks1   ; landmarks 8..15
 .p1_t2  ldx #2
-        jmp PackOneTier         ; tier 2
+CallPackTier
+        FAR SL_BASIN, PackOneTier
 .p1_done
         rts
 
@@ -390,23 +451,61 @@ BuildRideBanner
         beq .norm
         ldx rd_msg
         beq .norm
+        cpx #5                  ; 5 = live "HEAD: NORTH/EAST/SOUTH/WEST"!
+        beq .do_head
         dex
         lda RdMsgLo,x
+        ldy RdMsgHi,x
+        sty mw+1
         sta mw
-        lda RdMsgHi,x
-        sta mw+1
-        ldy #11
-.mc     lda (mw),y
+        bne .cp12m
+
+.do_head
+        ldy #5
+.hd_c   lda StrHead6,y
         sta BAN_STR,y
         dey
-        bpl .mc
+        bpl .hd_c
+        lda az
+        clc
+        adc #32
+        rol
+        rol
+        rol
+        and #3
+        tax
+        lda DirOff4,x
+        tax
+        ldy #0
+.hd_d   lda DirStr20,x
+        sta BAN_STR+6,y
+        inx
+        iny
+        cpy #5
+        bne .hd_d
         jmp .pack
 
 .norm   ; Camped?
         bit gflags
-        bpl .riding
-        ldy #11
-.cc     lda StrCamp12,y
+        bpl .chk_twp
+        lda #<RMsg2             ; "CAMPED  DAWN"
+        ldx #>RMsg2
+        bne .cp12
+.chk_twp
+        ; In an Iron Line town? Alternate town name & "FIRE: TOWN! " every ~1.5s!
+        lda sec_lm
+        cmp #LM_TOWNS
+        bcs .riding
+        lda frame
+        and #$7F
+        cmp #$50
+        bcc .riding
+        lda #<RMsg5             ; "FIRE: TOWN! "
+        ldx #>RMsg5
+.cp12   sta mw
+        stx mw+1
+.cp12m  ldy #11
+.cc     lda (mw),y
         sta BAN_STR,y
         dey
         bpl .cc
@@ -463,13 +562,17 @@ BuildRideBanner
         sta tptr+1
         jmp PackBan48
 
-StrCamp12  .byte "CAMPED  DAWN"
 RdMsgLo    .byte <RMsg1,<RMsg2,<RMsg3,<RMsg4
 RdMsgHi    .byte >RMsg1,>RMsg2,>RMsg3,>RMsg4
 RMsg1      .byte "CANTEEN FULL"
 RMsg2      .byte "CAMPED  DAWN"
 RMsg3      .byte "WOKE IN TOWN"
 RMsg4      .byte "BASIN BORDER"
+RMsg5      .byte "FIRE: TOWN! "
+StrHead6   .byte "HEAD: "
+DirOff4    .byte 0, 5, 10, 15
+DirStr20   .byte "NORTHEAST SOUTH"
+           .byte "WEST "
 
 RdBioLo    .byte <RBio0,<RBio1,<RBio2,<RBio3
 RdBioHi    .byte >RBio0,>RBio1,>RBio2,>RBio3
@@ -477,127 +580,6 @@ RBio0      .byte "ALKALI "
 RBio1      .byte "CANYON "
 RBio2      .byte "PRAIRIE"
 RBio3      .byte "PINE   "
-
-; ------------------------------------------------------------------ 40-Col Ridge Packer
-        SUBROUTINE
-PackRidgeTier01
-        ldx #0
-        jsr PackOneTier
-        ldx #1
-        jmp PackOneTier
-
-        SUBROUTINE
-PackOneTier
-        stx t0
-        inx
-        stx r0                  ; threshold = tier + 1
-        lda az
-        lsr
-        lsr
-        sta r1
-
-        lda #0
-        sta r2
-        ldy #4
-.l0     ldx r1
-        lda RidgeProf,x
-        cmp r0
-        ror r2
-        inc r1
-        lda r1
-        and #63
-        sta r1
-        dey
-        bne .l0
-        ldx t0
-        lda r2
-        sta rl0,x
-
-        lda #0
-        sta r2
-        ldy #8
-.l1     ldx r1
-        lda RidgeProf,x
-        cmp r0
-        rol r2
-        inc r1
-        lda r1
-        and #63
-        sta r1
-        dey
-        bne .l1
-        ldx t0
-        lda r2
-        sta rl1,x
-
-        lda #0
-        sta r2
-        ldy #8
-.l2     ldx r1
-        lda RidgeProf,x
-        cmp r0
-        ror r2
-        inc r1
-        lda r1
-        and #63
-        sta r1
-        dey
-        bne .l2
-        ldx t0
-        lda r2
-        sta rl2,x
-
-        lda #0
-        sta r2
-        ldy #4
-.r0     ldx r1
-        lda RidgeProf,x
-        cmp r0
-        ror r2
-        inc r1
-        lda r1
-        and #63
-        sta r1
-        dey
-        bne .r0
-        ldx t0
-        lda r2
-        sta rr0,x
-
-        lda #0
-        sta r2
-        ldy #8
-.r1     ldx r1
-        lda RidgeProf,x
-        cmp r0
-        rol r2
-        inc r1
-        lda r1
-        and #63
-        sta r1
-        dey
-        bne .r1
-        ldx t0
-        lda r2
-        sta rr1,x
-
-        lda #0
-        sta r2
-        ldy #8
-.r2     ldx r1
-        lda RidgeProf,x
-        cmp r0
-        ror r2
-        inc r1
-        lda r1
-        and #63
-        sta r1
-        dey
-        bne .r2
-        ldx t0
-        lda r2
-        sta rr2,x
-        rts
 
 ; ------------------------------------------------------------------ Horizon Landmarks (3x8 slices)
         SUBROUTINE

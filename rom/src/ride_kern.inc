@@ -470,11 +470,49 @@ RideKern
         sta PF1
         sta PF2
         sta CTRLPF              ; non-reflected PF for split gauges!
+        ; 2 copies 64 clocks apart -> P0 at 17 (S) & 81 (N); P1 at 49 (W) & 113 (E)!
+        lda #4
         sta NUSIZ0
         sta NUSIZ1
-        sta WSYNC               ; #152
 
-        ; Position P0 gold compass needle: X = 16 + ((az + 128) >> 1) -> N=80 (center)!
+        lda #17
+        ldx #0
+        jsr PosObject           ; 2 WSYNCs: P0 -> S (17) & N (81)
+        lda #49
+        ldx #1
+        jsr PosObject           ; 2 WSYNCs: P1 -> W (49) & E (113)
+        sta WSYNC
+        sta HMOVE
+        lda #$2A                ; warm brass-tan for W & E
+        sta COLUP1
+        sta WSYNC
+        sta HMCLR
+
+        ; Crisp 5-line S / W / N (crimson!) / E compass labels (5 WSYNCs)
+        ldx #4
+.c_lp   sta WSYNC               ; 0
+        lda #$2A                ; 2   warm brass-tan for 'S'
+        sta COLUP0              ; 5   HBLANK (S at cyc 28..31)
+        lda CmpS,x              ; 9
+        sta GRP0                ; 12  draws 'S' at X=17
+        lda CmpW,x              ; 16
+        sta GRP1                ; 19  draws 'W' at X=49 (cyc 39..42)
+        jsr Return              ; 31  wait cleanly past 'S'!
+        lda #$46                ; 33  bright crimson-coral for 'N'!
+        sta COLUP0              ; 36  SAFE (S ended 31, N starts 50)
+        lda CmpN,x              ; 40
+        sta GRP0                ; 43  draws 'N' at X=81 (cyc 50..52)
+        lda CmpE,x              ; 47
+        sta GRP1                ; 50  draws 'E' at X=113 (cyc 60..63)
+        dex                     ; 52
+        bpl .c_lp               ; 55 -> sta WSYNC at 58 <= 76!
+
+        ; Reposition P0 (1x copy) for gliding gold diamond compass needle!
+        lda #0
+        sta GRP0
+        sta GRP1
+        sta NUSIZ0
+        sta NUSIZ1
         lda az
         clc
         adc #128
@@ -489,76 +527,65 @@ RideKern
         sta COLUP0
         lda #$24                ; subtle warm bronze compass rule
         sta COLUPF
-        sta WSYNC
-        sta HMCLR               ; (no extra blank line -> exact line count!)
 
-        ; Compass strip (3 lines: #157..#159)
-        sta WSYNC               ; #157: top of needle
+        ; Compass strip (3 lines): gold diamond (P0) gliding on symmetrical bronze rail (X=16..143)!
+        sta WSYNC               ; top of needle
+        sta HMCLR
         lda #$18
         sta GRP0
-        sta WSYNC               ; #158: needle + subtle horizon compass track (N/E/S/W notches!)
+        lda #$01                ; reflected PF -> symmetrical rail X=16..143!
+        sta CTRLPF
+        sta WSYNC               ; needle + clean bronze compass rail!
         lda #$3C
         sta GRP0
         lda #$00
         sta PF0
-        lda #$81                ; W / center-left tick
+        lda #$FF
         sta PF1
-        lda #$80                ; N center notch!
         sta PF2
-        sta WSYNC               ; #159: bottom of needle
+        sta WSYNC               ; bottom of needle
         lda #$18
         sta GRP0
         lda #0
         sta PF1
         sta PF2
-
-        ; Spacer (2 lines: #160..#161)
-        sta WSYNC               ; #160
-        lda #0
-        sta GRP0
-        sta WSYNC               ; #161
+        sta CTRLPF              ; back to non-reflected for split Water/Stamina bars!
 
         ; Water (left, cool cyan $9C) & Stamina (right, warm gold $1E) bars!
-        ; 4 solid gauge lines (#162..#165) + 1 clear (#166) = 5 lines!
+        ; 4 solid gauge lines + 1 clear = 5 lines!
         ldy #4
 .gbar   sta WSYNC               ; cycle 0
-        lda #$9C                ; 2   cyan water bar (left)
-        sta COLUPF              ; 5   HBLANK
-        lda rd_cmp_l            ; 8
-        sta PF1                 ; 11  left PF1 (cols 4..11)
-        lda #0                  ; 13
-        sta PF0                 ; 16
-        sta PF2                 ; 19
-        ; Wait to mid-screen (cycle ~38) for right-side gold stamina bar!
-        jsr Return              ; 31
-        nop                     ; 33
-        nop                     ; 35
-        lda #$1E                ; 37  warm gold stamina bar (right)
-        sta COLUPF              ; 40  SAFE mid-screen split!
-        lda rd_cmp_r            ; 43
-        sta PF1                 ; 46  right PF1 (cols 24..31, window 39..54 SAFE!)
-        dey                     ; 48
-        bne .gbar               ; 51  (#162..#165)
-
-        sta WSYNC               ; #166: clear gauge PF
-        lda #0
-        sta PF1
-        sta WSYNC               ; #167
-        sta WSYNC               ; #168
+        lda #0                  ; 2   clear needle on first gauge line
+        sta GRP0                ; 5
+        lda #$9C                ; 7   cyan water bar (left)
+        sta COLUPF              ; 10  HBLANK
+        lda rd_cmp_l            ; 13
+        sta PF1                 ; 16  left PF1 (cols 4..11)
+        lda #0                  ; 18
+        sta PF0                 ; 21
+        sta PF2                 ; 24
+        jsr Return              ; 36  mid-screen split!
+        lda #$1E                ; 38  warm gold stamina bar (right)
+        sta COLUPF              ; 41  SAFE mid-screen split!
+        lda rd_cmp_r            ; 44
+        sta PF1                 ; 47  right PF1 (cols 24..31, window 39..54 SAFE!)
+        dey                     ; 49
+        bne .gbar               ; 52
 
         ; ----------------------------------------------------------
         ; ZONE 7: SOLID 60FPS 48-PIXEL GOLD STATUS BANNER
         ; ----------------------------------------------------------
+        ; Ban48Prep clears PF0/PF1/PF2 immediately on entry!
         lda #$1E                ; warm frontier gold text
         ldx rd_mtmr
         beq .b_col
         lda #$2E                ; bright amber alert when event message is showing!
 .b_col  jsr Ban48Prep           ; 6 WSYNCs
-        sta WSYNC
         jsr Ban48Draw           ; 11 WSYNCs — 100% solid 60fps 48-pixel text!
-        ldy #5
-.b_end  sta WSYNC               ; bottom black pad -> locks frame at exact 262!
-        dey
-        bne .b_end
 
-        jmp ColorOverscan
+        jmp ColorOverscan       ; locks frame at exact 262!
+
+CmpS    .byte $78, $04, $38, $40, $3C   ; 'S' (bottom-up)
+CmpW    .byte $28, $54, $54, $44, $44   ; 'W'
+CmpN    .byte $44, $4C, $54, $64, $44   ; 'N'
+CmpE    .byte $7C, $40, $78, $40, $7C   ; 'E'

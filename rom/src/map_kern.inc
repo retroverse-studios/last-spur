@@ -66,13 +66,8 @@ MapKern
         sta NUSIZ1
         sta COLUBK
 
-        ; Position P0 = 16 + px*8 (blinking player marker!), P1 = 16 + curx*8 (white cursor!)
-        lda px
-        asl
-        asl
-        asl
-        clc
-        adc #16
+        ; Position P0 = 78 (dead-center crimson 'N' above map!) & P1 = 16 + curx*8 (white cursor!)
+        lda #78
         ldx #0
         jsr PosObject           ; 2 WSYNCs (#1..#2)
         lda curx
@@ -85,20 +80,40 @@ MapKern
         jsr PosObject           ; 2 WSYNCs (#3..#4)
         sta WSYNC               ; #5
         sta HMOVE
-        lda m_p0_col
+        lda #$46                ; bright crimson-coral North 'N' (matches Horizon Ride!)
         sta COLUP0
         lda #$0E                ; crisp white cursor frame
         sta COLUP1
-        lda #$28                ; warm brass map frame border
-        sta COLUPF
         sta WSYNC               ; #6
         sta HMCLR
 
-        ; Top breathing room (8 dark lines to center map nicely!)
-        ldy #8
-.topp   sta WSYNC
-        dey
-        bne .topp
+        ; Draw crisp 5-line crimson 'N' centered above the top brass border (5 WSYNCs: #7..#11)
+        ldx #4
+.mn     sta WSYNC
+        lda MapN5,x
+        sta GRP0
+        dex
+        bpl .mn
+
+        ; Now reposition P0 = 16 + px*8 (blinking player marker!) (4 WSYNCs: #12..#15)
+        lda #0
+        sta GRP0
+        lda px
+        asl
+        asl
+        asl
+        clc
+        adc #16
+        ldx #0
+        jsr PosObject           ; 2 WSYNCs (#12..#13)
+        sta WSYNC               ; #14
+        sta HMOVE
+        lda m_p0_col
+        sta COLUP0
+        lda #$28                ; warm brass map frame border
+        sta COLUPF
+        sta WSYNC               ; #15
+        sta HMCLR
 
         ; Top brass map frame rule (2 lines, solid unbroken X=16..143!)
         ldy #2
@@ -205,9 +220,101 @@ MapKern
         lda m_b2_col
         jsr Ban48Prep           ; 6 WSYNCs
         jsr Ban48DrawRam        ; 11 WSYNCs
-        ldy #15
-.mb2p   sta WSYNC               ; 15 bottom dark lines -> locks Map at exact 262!
+        ldy #14
+.mb2p   sta WSYNC               ; 14 bottom dark lines -> locks Map at exact 262!
         dey
         bne .mb2p
 
         jmp ColorOverscan
+
+MapN5   .byte $44, $4C, $54, $64, $44   ; crisp 5x5 'N' (bottom-up)
+
+; ------------------------------------------------------------------ MapBresenham (in SL_MAP)
+        SUBROUTINE
+MapBresenham
+        lda m_x1
+        sec
+        sbc m_x0
+        bcs .xp
+        eor #$FF
+        clc
+        adc #1
+        sta m_dx
+        lda #$FF
+        sta m_sx
+        jmp .cy
+.xp     sta m_dx
+        lda #1
+        sta m_sx
+.cy     lda m_y1
+        sec
+        sbc m_y0
+        bcs .yp
+        eor #$FF
+        clc
+        adc #1
+        sta m_dy
+        lda #$FF
+        sta m_sy
+        jmp .go
+.yp     sta m_dy
+        lda #1
+        sta m_sy
+.go     lda m_dx
+        cmp m_dy
+        bcc .steep
+        lda m_dx
+        lsr
+        sta m_err
+.sh_l   ldx m_x0
+        ldy m_y0
+        lda #$01
+        jsr MapPlotCell
+        lda m_x0
+        cmp m_x1
+        beq .done
+        clc
+        adc m_sx
+        sta m_x0
+        lda m_err
+        sec
+        sbc m_dy
+        bcs .sh_ok
+        clc
+        adc m_dx
+        sta m_err
+        lda m_y0
+        clc
+        adc m_sy
+        sta m_y0
+        jmp .sh_l
+.sh_ok  sta m_err
+        jmp .sh_l
+.steep  lda m_dy
+        lsr
+        sta m_err
+.st_l   ldx m_x0
+        ldy m_y0
+        lda #$01
+        jsr MapPlotCell
+        lda m_y0
+        cmp m_y1
+        beq .done
+        clc
+        adc m_sy
+        sta m_y0
+        lda m_err
+        sec
+        sbc m_dx
+        bcs .st_ok
+        clc
+        adc m_dy
+        sta m_err
+        lda m_x0
+        clc
+        adc m_sx
+        sta m_x0
+        jmp .st_l
+.st_ok  sta m_err
+        jmp .st_l
+.done   rts

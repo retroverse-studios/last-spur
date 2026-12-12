@@ -158,14 +158,23 @@ def write_basin_tables(path):
         f"FREE_RIDE_TICKS = {G.FREE_RIDE_TICKS}",
         f"ALKALI_TICKS    = {G.ALKALI_TICKS}",
         f"DOCTOR_LOSS     = {G.DOCTOR_LOSS}",
+        f"RAIL_FARE       = {G.RAIL_FARE}",
+        f"BOUNTY_FINE     = {G.BOUNTY_FINE}",
+        f"CASH_MAX_LO     = {G.CASH_MAX & 0xFF}",
+        f"CASH_MAX_HI     = {(G.CASH_MAX >> 8) & 0xFF}",
         f"START_X         = {B.BY_NAME['Redwater'].pos[0]}",
         f"START_Y         = {B.BY_NAME['Redwater'].pos[1]}",
         f"START_POS       = {B.BY_NAME['Redwater'].pos[1] * 16 + B.BY_NAME['Redwater'].pos[0]}",
         f"POLE_TEN_ID     = {B.BY_NAME['Pole Ten'].id}",
         "",
-        "; Gear tables (from model/game.py)",
+        "; Gear & Economy tables (from model/game.py)",
         "HorseStam   .byte " + ",".join(str(v) for v in G.HORSE_STAMINA),
         "CanteenCap  .byte " + ",".join(str(v) for v in G.CANTEEN_CAP),
+        "HorseCostLo .byte " + ",".join(str(v & 0xFF) for v in G.HORSE_COST),
+        "HorseCostHi .byte " + ",".join(str((v >> 8) & 0xFF) for v in G.HORSE_COST),
+        "CanteenCost .byte " + ",".join(str(v) for v in G.CANTEEN_COST),
+        "ToolCost    .byte " + ",".join(str(G.TOOL_COST[k]) for k in ("cutters", "splicer", "glasses", "heavy_iron")),
+        "RankXP      .byte " + ",".join(str(v) for v in G.RANK_XP),
         "",
         "; 24 fixed landmarks: sector index y*16 + x",
         "LmPos",
@@ -267,6 +276,49 @@ def write_basin_tables(path):
     for lm in B.LANDMARKS:
         s = SHORT_NAMES[lm.id]
         lines.append(f'LmStr{lm.id}  .byte "{s}"')
+    lines.append("        ENDM")
+
+    # Macro for Town Street Logic & Building Economy (7 towns + economy costs)
+    lines += ["", "; Macro to emit Town Economy & Name tables in SL_STREET_LOGIC"]
+    lines.append("        MAC EMIT_TOWN_DATA")
+    lines.append("TwHorseStam .byte " + ",".join(str(v) for v in G.HORSE_STAMINA))
+    lines.append("TwCantCap   .byte " + ",".join(str(v) for v in G.CANTEEN_CAP))
+    lines.append("TwHCostLo   .byte " + ",".join(str(v & 0xFF) for v in G.HORSE_COST))
+    lines.append("TwHCostHi   .byte " + ",".join(str((v >> 8) & 0xFF) for v in G.HORSE_COST))
+    lines.append("TwCCost     .byte " + ",".join(str(v) for v in G.CANTEEN_COST))
+    lines.append("TwTCost     .byte " + ",".join(str(G.TOOL_COST[k]) for k in ("cutters", "splicer", "glasses", "heavy_iron")))
+    lines.append("TwFlags")
+    for lm in B.TOWNS:
+        fl = (1 if lm.has_rail else 0) | (2 if lm.has_water else 0) | (4 if lm.has_livery else 0)
+        lines.append(f"        .byte ${fl:02X}")
+    lines.append("TwX     .byte " + ",".join(str(t.pos[0]) for t in B.TOWNS))
+    lines.append("TwY     .byte " + ",".join(str(t.pos[1]) for t in B.TOWNS))
+    lines.append("TwName7Lo")
+    for lm in B.TOWNS:
+        lines.append(f"        .byte <TwN7_{lm.id}")
+    lines.append("TwName7Hi")
+    for lm in B.TOWNS:
+        lines.append(f"        .byte >TwN7_{lm.id}")
+    for lm in B.TOWNS:
+        s = RIDE_NAMES[lm.id].ljust(7)[:7]
+        lines.append(f'TwN7_{lm.id} .byte "{s}"')
+    lines.append("        ENDM")
+
+    lines += ["", "; Macro to emit Full Town Names & Flags in SL_BLDG_TXT"]
+    lines.append("        MAC EMIT_TOWN_NAMES_FULL")
+    lines.append("BtFlags")
+    for lm in B.TOWNS:
+        fl = (1 if lm.has_rail else 0) | (2 if lm.has_water else 0) | (4 if lm.has_livery else 0)
+        lines.append(f"        .byte ${fl:02X}")
+    lines.append("BtFullLo")
+    for lm in B.TOWNS:
+        lines.append(f"        .byte <BtFull{lm.id}")
+    lines.append("BtFullHi")
+    for lm in B.TOWNS:
+        lines.append(f"        .byte >BtFull{lm.id}")
+    for lm in B.TOWNS:
+        s = SHORT_NAMES[lm.id]
+        lines.append(f'BtFull{lm.id} .byte "{s}",0')
     lines.append("        ENDM")
 
     with open(path, "w") as f:
@@ -650,13 +702,186 @@ def write_title_tables(path):
         f.write("\n".join(out) + "\n")
 
 
+def write_street_tables(path):
+    """Generate 192-line Town Street facades, unified Day/Sunset/Night palettes,
+    Depot Morse lamp, and 20-row Horse & Rider sprites (from verified M0-2 spike)."""
+    sky_tod = [
+        [0x84, 0x86, 0x96, 0x98, 0x9A, 0xAC],  # Noon
+        [0x72, 0x52, 0x44, 0x46, 0x36, 0x36],  # Sunset
+        [0x00, 0x00, 0x80, 0x80, 0x80, 0x80],  # Night
+    ]
+    street_tod = [
+        (0x26, 0x22, 0x02, 0xFA, 0xF8, 0xE6, 0x02, 0x12),  # Noon
+        (0x24, 0x12, 0x00, 0x2A, 0x28, 0x24, 0x00, 0x02),  # Sunset
+        (0x22, 0x10, 0x00, 0x80, 0x70, 0x00, 0x06, 0x04),  # Night
+    ]
+    buildings_40 = [
+        "..######................................",
+        "..######................................",
+        ".########..........#....................",
+        ".########..........#....................",
+        "##########....##...#....................",
+        "##########...####..#..............####..",
+        "##########..######.#.............######.",
+        "##########.#########.########...########",
+        "####################.########..#########",
+        "####################.######### #########".replace(" ", "."),
+        "####################.###################",
+        "####################.###################",
+        "####################.###################",
+        "########################################",
+        "##########.#########.#########.#########",
+        "##########.#########.#########.#########",
+        "##..##..#####.....#####.#.#.#####..#####",
+        "##..##..#####.....#####.#.#.#####..#####",
+        "##..##..#####.....#####.#.#.#####..#####",
+        "##..##..#####.....#####.#.#.#####..#####",
+        "##..##..#####.....#####.#.#.#####..#####",
+        "########################################",
+        "########################################",
+        "########################################",
+        "########################################",
+        "########################################",
+        "##########.#########.#########.#########",
+        "####..####.####..###.####..###.####..###",
+        "####..####.####..###.####..###.####..###",
+        "#.##..##.#.#.##..#.#.#.##..#.#.####..###",
+        "#.##..##.#.#.##..#.#.#.##..#.#.####..###",
+        "#.##..##.#.#.##..#.#.#.##..#.#.####..###",
+        "#.##..##.#.#.##..#.#.#.##..#.#.####..###",
+        "####..####.####..###.####..###.####..###",
+        "####..####.####..###.####..###.####..###",
+        "####..####.####..###.####..###.####..###",
+        "####..####.####..###.####..###.####..###",
+        "####..####.####..###.####..###.####..###",
+    ]
+    assert len(buildings_40) == 38
+
+    col_l_day = [0x26]*3 + [0x34]*10 + [0x12]*1 + [0x24]*2 + [0x34]*5 + [0x24]*2 + [0x12, 0x02, 0x00] + [0x26]*2 + [0x34]*4 + [0x24]*6
+    col_r_day = [0xEA]*3 + [0xE8]*5 + [0xEA]*5 + [0x12]*1 + [0xE8]*2 + [0xEA]*5 + [0xE8]*2 + [0x12, 0x02, 0x00] + [0xEA]*2 + [0xE8]*4 + [0x26]*6
+    bk_day    = [0xAC]*4 + [0xAE]*4 + [0xFE]*5 + [0x12]*3 + [0x82]*5 + [0x12]*2 + [0x10]*3 + [0x00]*12
+
+    col_l_sun = [0x36]*3 + [0x34]*5 + [0x44]*5 + [0x20]*1 + [0x34]*2 + [0x44]*5 + [0x34]*2 + [0x12, 0x10, 0x00] + [0x34]*2 + [0x32]*4 + [0x22]*6
+    col_r_sun = [0x28]*3 + [0x26]*5 + [0x36]*5 + [0x20]*1 + [0x26]*2 + [0x36]*5 + [0x26]*2 + [0x12, 0x10, 0x00] + [0x26]*2 + [0x24]*4 + [0x12]*6
+    bk_sun    = [0x36]*4 + [0x2A]*4 + [0x1E]*5 + [0x10]*3 + [0x2C]*5 + [0x10]*2 + [0x00]*3 + [0x00]*12
+
+    col_l_ngt = [0x72]*3 + [0x70]*5 + [0x02]*6 + [0x04]*9 + [0x02, 0x02, 0x00] + [0x04]*6 + [0x02]*6
+    col_r_ngt = [0x82]*3 + [0x80]*5 + [0x04]*5 + [0x02]*1 + [0x04]*9 + [0x02, 0x02, 0x00] + [0x04]*6 + [0x02]*6
+    bk_ngt    = [0x80]*4 + [0x70]*4 + [0x72]*5 + [0x00]*3 + [0x2C]*5 + [0x00]*17
+
+    horse_body = [
+        "........", "........", "........", "........", "........",
+        "......X.", ".....XXX", ".....XX.", "....XXX.", ".XXXXXX.",
+        "XXXXXXX.", "XXXXXXX.", "X.XXXXX.", "X.XX.XX.",
+    ]
+    horse_legs_idle = ["..X...X.", "..X...X.", "..X...X.", "..X...X.", "..X...X.", "........"]
+    horse_legs_graze = ["..X...X.", "..X...X.", "..X...X.", "..X..X..", "..X..X..", "........"]
+    horse_legs_trot = [
+        [".XX...XX", ".X.....X", "X......X", "X......X", "X.......", "........"],
+        ["..XX.XX.", "..X...X.", "...X.X..", "...X.X..", "...X.X..", "........"],
+        [".XX..XX.", "..X...X.", ".X.....X", ".X.....X", ".......X", "........"],
+        ["..XX.XX.", ".X....X.", ".X....X.", "..X..X..", "..X..X..", "........"],
+    ]
+    horse_col_day = [0x00]*5 + [0x02, 0x22, 0x22, 0x12, 0x00, 0x22, 0x22, 0x12, 0x12, 0x12, 0x02, 0x02, 0x02, 0x00, 0x00]
+    horse_col_ngt = [0x00]*5 + [0x0A, 0x38, 0x38, 0x28, 0x0C, 0x38, 0x36, 0x28, 0x28, 0x26, 0x26, 0x0A, 0x08, 0x06, 0x00]
+
+    rider_mnt = [
+        "...XX...", "..XXXXX.", "...XX...", "...XXX..", "..XXXX..",
+        "..XXXX..", "..XXXX..", "...XXX..", "...XXX..", "...XX...",
+        "...XX...", "...XX...", "....XX..", "........", "........",
+        "........", "........", "........", "........", "........",
+    ]
+    rider_mnt_col_day = [0x00, 0x00, 0x26, 0x44, 0x0E, 0x0E, 0x82, 0x82, 0x82, 0x82, 0x80] + [0x00]*9
+    rider_mnt_col_ngt = [0x0A, 0x0A, 0x2C, 0x46, 0x0E, 0x0E, 0x8A, 0x8A, 0x8A, 0x88, 0x88, 0x0C, 0x0C] + [0x00]*7
+
+    walk_top = [
+        "........", "........", "........", "........",
+        "...XX...", ".XXXXXX.", "...XX...", "..XXXX..",
+        "..XXXX..", "..XXXX..", "..XXXX..", "..XXXX..",
+    ]
+    walk_legs = [
+        ["...XX...", "...XX...", "...XX...", "...XX...", "...XX...", "...XXX..", "........", "........"],
+        ["..XXXX..", "..X..X..", ".X....X.", ".X....X.", ".X....XX", "........", "........", "........"],
+        ["...XX...", "...XX...", "..XXX...", "..X.X...", "..X..X..", "........", "........", "........"],
+        ["..XXXX..", "..X..X..", ".X...X..", "X.....X.", "XX....X.", "........", "........", "........"],
+    ]
+    walk_col_day = [0x00]*6 + [0x26, 0x44, 0x0E, 0x0E, 0x82, 0x02, 0x82, 0x82, 0x80, 0x80, 0x00, 0x00, 0x00, 0x00]
+    walk_col_ngt = [0x00]*4 + [0x0A, 0x0A, 0x2C, 0x46, 0x0E, 0x0E, 0x8A, 0x0C, 0x8A, 0x8A, 0x88, 0x88, 0x0C, 0x0C, 0x00, 0x00]
+
+    morse_bits = [
+        1,1,0,1,1,0,1,1,0,0,0,0,1,1,1,1,0,0,1,1,0,0,0,0,
+        0,0,0,0,1,1,0,1,1,1,1,0,1,1,0,0,0,0,0,0,0,0,0,0,
+        1,1,1,1,0,1,1,0,1,1,0,0,0,0,0,0,
+    ]
+
+    out = ["; Auto-generated by tools/gen_tables.py — 192-line Town Street tables (SL_STREET)", ""]
+    # Pack all 12 38-byte page-sensitive tables into TWO exact 256-byte pages ($F000 & $F100):
+    # 6 x 38 = 228 bytes per page -> ZERO page crossings, ZERO wasted ALIGN 128 gaps!
+    out += emit_bytes("StBldCLDay", list(reversed(col_l_day)))
+    out += emit_bytes("StBldCRDay", list(reversed(col_r_day)))
+    out += emit_bytes("StBldBkDay", list(reversed(bk_day)))
+    out += emit_bytes("StBldCLSun", list(reversed(col_l_sun)))
+    out += emit_bytes("StBldCRSun", list(reversed(col_r_sun)))
+    out += emit_bytes("StBldBkSun", list(reversed(bk_sun)))
+    out.append("        ALIGN 256")
+    out += emit_bytes("StBldCLNgt", list(reversed(col_l_ngt)))
+    out += emit_bytes("StBldCRNgt", list(reversed(col_r_ngt)))
+    out += emit_bytes("StBldBkNgt", list(reversed(bk_ngt)))
+    out += emit_bytes("StBlank38", [0x00] * 38)
+    out += emit_bytes("StDoorOn38", [0xFF] * 11 + [0x00] * 27)
+    out += emit_bytes("StLampOn38", [0x00] * 18 + [0x18] * 2 + [0x00] * 18)
+
+    for b in range(6):
+        out += emit_bytes(f"StSkyBand{b}", [sky_tod[t][b] for t in range(3)])
+    for idx, nm in enumerate(["StBwHi", "StBwLo", "StRailCol", "StRoadA", "StRoadB", "StEdgeCol", "StWireCol", "StPoleCol"]):
+        out += emit_bytes(nm, [street_tod[t][idx] for t in range(3)])
+    out += emit_bytes("StDoorX", [16, 56, 96, 136])
+
+    packed = [pack_pf40(r) for r in reversed(buildings_40)]
+    for i, nm in enumerate(["StBldL0", "StBldL1", "StBldL2", "StBldR0", "StBldR1", "StBldR2"]):
+        out += emit_bytes(nm, [p[i] for p in packed])
+
+    out += emit_bytes("StHorseIdle0", pack_rows(horse_body + horse_legs_idle))
+    out += emit_bytes("StHorseIdle1", pack_rows(horse_body + horse_legs_graze))
+    for i in range(4):
+        out += emit_bytes(f"StHorseTrot{i}", pack_rows(horse_body + horse_legs_trot[i]))
+    out += emit_bytes("StHorseColDay", list(reversed(horse_col_day)))
+    out += emit_bytes("StHorseColNgt", list(reversed(horse_col_ngt)))
+    out += emit_bytes("StRiderMnt", pack_rows(rider_mnt))
+    out += emit_bytes("StRiderMntCD", list(reversed(rider_mnt_col_day)))
+    out += emit_bytes("StRiderMntCN", list(reversed(rider_mnt_col_ngt)))
+    for i in range(4):
+        out += emit_bytes(f"StWalkF{i}", pack_rows(walk_top + walk_legs[i]))
+    out += emit_bytes("StWalkColDay", list(reversed(walk_col_day)))
+    out += emit_bytes("StWalkColNgt", list(reversed(walk_col_ngt)))
+
+    out.append("")
+    out.append("        MAC EMIT_STREET_PTR_TABLES")
+    out.append("StBldCLLo .byte <StBldCLDay,<StBldCLSun,<StBldCLNgt")
+    out.append("StBldCLHi .byte >StBldCLDay,>StBldCLSun,>StBldCLNgt")
+    out.append("StBldCRLo .byte <StBldCRDay,<StBldCRSun,<StBldCRNgt")
+    out.append("StBldCRHi .byte >StBldCRDay,>StBldCRSun,>StBldCRNgt")
+    out.append("StBldBkLo .byte <StBldBkDay,<StBldBkSun,<StBldBkNgt")
+    out.append("StBldBkHi .byte >StBldBkDay,>StBldBkSun,>StBldBkNgt")
+    out += emit_bytes("StMorseLamp", [0x1E if m else 0x00 for m in morse_bits])
+    out.append("StTrotLo .byte <StHorseTrot0,<StHorseTrot1,<StHorseTrot2,<StHorseTrot3")
+    out.append("StTrotHi .byte >StHorseTrot0,>StHorseTrot1,>StHorseTrot2,>StHorseTrot3")
+    out.append("StWalkLo .byte <StWalkF0,<StWalkF1,<StWalkF2,<StWalkF3")
+    out.append("StWalkHi .byte >StWalkF0,>StWalkF1,>StWalkF2,>StWalkF3")
+    out.append("        ENDM")
+
+    with open(path, "w") as f:
+        f.write("\n".join(out) + "\n")
+
+
 def main():
     out_dir = sys.argv[1] if len(sys.argv) > 1 else "build/gen"
     os.makedirs(out_dir, exist_ok=True)
     write_basin_tables(os.path.join(out_dir, "basin_tables.inc"))
     write_ride_tables(os.path.join(out_dir, "ride_tables.inc"))
     write_title_tables(os.path.join(out_dir, "title_tables.inc"))
-    print(f"Generated basin, ride, and title tables in {out_dir}")
+    write_street_tables(os.path.join(out_dir, "street_tables.inc"))
+    print(f"Generated basin, ride, title, and street tables in {out_dir}")
 
 
 if __name__ == "__main__":

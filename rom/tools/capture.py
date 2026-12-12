@@ -49,8 +49,14 @@ def player_pixel(sx, px_pos, grp, nusiz, ref):
     if not grp:
         return False
     mode = nusiz & 7
-    if mode == 3:
+    if mode == 1:
+        offsets, scale = (0, 16), 1
+    elif mode == 2:
+        offsets, scale = (0, 32), 1
+    elif mode == 3:
         offsets, scale = (0, 16, 32), 1
+    elif mode == 4:
+        offsets, scale = (0, 64), 1
     elif mode == 6:
         offsets, scale = (0, 32, 64), 1
     elif mode == 5:
@@ -184,13 +190,17 @@ class TiaRenderer:
                 g1 = old[1] if (reg[0x26] & 1) else reg[0x1C]
                 p0 = player_pixel(sx, pos_x[0], g0, reg[0x04], reg[0x0B])
                 p1 = player_pixel(sx, pos_x[1], g1, reg[0x05], reg[0x0C])
+                m0_w = 1 << ((reg[0x04] >> 4) & 3)
+                m1_w = 1 << ((reg[0x05] >> 4) & 3)
+                m0 = bool(reg[0x1D] & 2) and ((sx - pos_x[2]) % 160) < m0_w
+                m1 = bool(reg[0x1E] & 2) and ((sx - pos_x[3]) % 160) < m1_w
                 pf = pf_pixel(sx, reg[0x0D], reg[0x0E], reg[0x0F], bool(reg[0x0A] & 1))
                 bl_w = 1 << ((reg[0x0A] >> 4) & 3)
                 bl = bool(reg[0x1F] & 2) and ((sx - pos_x[4]) % 160) < bl_w
 
-                if p0:
+                if p0 or m0:
                     col = reg[0x06]
-                elif p1:
+                elif p1 or m1:
                     col = reg[0x07]
                 elif pf or bl:
                     col = reg[0x08]
@@ -256,7 +266,47 @@ def main():
     lab.frames(45)
     tia.capture_frame(lab).save(os.path.join(BUILD, "shot_map_water.png"))
 
-    print("Captured 6 Colour Map M2 screenshots in build/ (bad_frames:", len(lab.bad_frames), ")")
+    # 7. Fresh game -> Enter Redwater Town Street (Day) + Buildings!
+    lab.press(reset=True)
+    lab.frames(10)
+    lab.press("D")
+    lab.press(fire=True)
+    lab.frames(34)
+    lab.press("D")
+    lab.press("D")
+    lab.press(fire=True)
+    lab.frames(30)
+    lab.press(fire=True)           # Enter Redwater Street!
+    lab.frames(12)
+    tia.capture_frame(lab).save(os.path.join(BUILD, "shot_street_day.png"))
+
+    # 8. Ride to Depot (X=56), dismount, enter Depot!
+    for _ in range(25):
+        if lab.z("st_rx") >= 54:
+            break
+        lab.frame(stick="R")
+    lab.press(fire=True)           # hitch at Depot
+    lab.frames(6)
+    lab.press("U")                 # enter Depot
+    lab.frames(44)
+    tia.capture_frame(lab).save(os.path.join(BUILD, "shot_bldg_depot.png"))
+
+    # 9. Back out -> ride to Livery (X=132) -> enter Livery!
+    lab.press(select=True)
+    lab.frames(10)
+    lab.press(fire=True)           # mount
+    lab.frames(4)
+    for _ in range(90):
+        if lab.z("st_rx") >= 130:
+            break
+        lab.frame(stick="R")
+    lab.press(fire=True)           # hitch at Livery
+    lab.frames(6)
+    lab.press("U")                 # enter Livery
+    lab.frames(44)
+    tia.capture_frame(lab).save(os.path.join(BUILD, "shot_bldg_livery.png"))
+
+    print("Captured 9 M2+M3 screenshots in build/ (bad_frames:", len(lab.bad_frames), ")")
 
 
 if __name__ == "__main__":

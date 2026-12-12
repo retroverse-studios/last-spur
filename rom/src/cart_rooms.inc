@@ -4,16 +4,18 @@
 ; Room 1: Options & Seed  (MODE_HIRES, 96x80 warm ivory-gold $1E)
 ; Room 2: Territory Map   (MODE_COLOR, 192-line colour Playfield map + 2x 48px banners)
 ; Room 3: Horizon Ride    (MODE_COLOR, 192-line colour ride + compass/gauges + 48px banner)
+; Room 4: Town Street     (MODE_COLOR, 192-line colour Western street + Horse/Rider + 48px banner)
+; Room 5: Town Building   (MODE_HIRES, 96x80 warm ivory-gold $1E Saloon/Depot/Sheriff/Livery)
 
-RoomType    .byte MODE_COLOR, MODE_HIRES, MODE_COLOR, MODE_COLOR
-RoomCol     .byte $00,        $1E,        $00,        $00
-RoomSlice   .byte SL_TITLE,   SL_OPTS,    SL_MAP,     SL_RIDE
+RoomType    .byte MODE_COLOR, MODE_HIRES, MODE_COLOR, MODE_COLOR, MODE_COLOR, MODE_HIRES
+RoomCol     .byte $00,        $1E,        $00,        $00,        $00,        $1E
+RoomSlice   .byte SL_TITLE,   SL_OPTS,    SL_MAP,     SL_RIDE,    SL_STREET,  SL_BLDG
 
-RoomInitLo  .byte <(TitleInit-1), <(OptsInit-1), <(MapInit-1), <(RideInit-1)
-RoomInitHi  .byte >(TitleInit-1), >(OptsInit-1), >(MapInit-1), >(RideInit-1)
+RoomInitLo  .byte <(TitleInit-1), <(OptsInit-1), <(MapInit-1), <(RideInit-1), <(StreetInit-1), <(BldgInit-1)
+RoomInitHi  .byte >(TitleInit-1), >(OptsInit-1), >(MapInit-1), >(RideInit-1), >(StreetInit-1), >(BldgInit-1)
 
-RoomWorkLo  .byte <(TitleWork-1), <(OptsWork-1), <(MapWork-1), <(RideWork-1)
-RoomWorkHi  .byte >(TitleWork-1), >(OptsWork-1), >(MapWork-1), >(RideWork-1)
+RoomWorkLo  .byte <(TitleWork-1), <(OptsWork-1), <(MapWork-1), <(RideWork-1), <(StreetWork-1), <(BldgWork-1)
+RoomWorkHi  .byte >(TitleWork-1), >(OptsWork-1), >(MapWork-1), >(RideWork-1), >(StreetWork-1), >(BldgWork-1)
 
-RoomKernLo  .byte <(TitleKern-1), 0, <(MapKern-1), <(RideKern-1)
-RoomKernHi  .byte >(TitleKern-1), 0, >(MapKern-1), >(RideKern-1)
+RoomKernLo  .byte <(TitleKern-1), 0, <(MapKern-1), <(RideKern-1), <(StreetKern-1), 0
+RoomKernHi  .byte >(TitleKern-1), 0, >(MapKern-1), >(RideKern-1), >(StreetKern-1), 0

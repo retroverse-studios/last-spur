@@ -10,7 +10,7 @@ ROM      := build/lastspur.bin
 LST      := build/lastspur.lst
 SYM      := build/lastspur.sym
 
-GEN_FILES := $(GEN_DIR)/font.inc $(GEN_DIR)/basin_tables.inc $(GEN_DIR)/ride_tables.inc $(GEN_DIR)/title_tables.inc
+GEN_FILES := $(GEN_DIR)/font.inc $(GEN_DIR)/basin_tables.inc $(GEN_DIR)/ride_tables.inc $(GEN_DIR)/title_tables.inc $(GEN_DIR)/street_tables.inc
 SRC_FILES := $(wildcard src/*.asm src/*.inc)
 
 .PHONY: all clean test capture
@@ -21,7 +21,7 @@ $(GEN_DIR)/font.inc: $(KIT_DIR)/tools/make_font.py
 	@mkdir -p $(GEN_DIR)
 	$(PYTHON) $(KIT_DIR)/tools/make_font.py $@
 
-$(GEN_DIR)/basin_tables.inc $(GEN_DIR)/ride_tables.inc $(GEN_DIR)/title_tables.inc: tools/gen_tables.py ../model/basin.py ../model/game.py
+$(GEN_DIR)/basin_tables.inc $(GEN_DIR)/ride_tables.inc $(GEN_DIR)/title_tables.inc $(GEN_DIR)/street_tables.inc: tools/gen_tables.py ../model/basin.py ../model/game.py
 	@mkdir -p $(GEN_DIR)
 	$(PYTHON) tools/gen_tables.py $(GEN_DIR)
 
@@ -38,6 +38,7 @@ $(ROM): $(SRC_FILES) $(GEN_FILES)
 
 test: $(ROM)
 	$(PYTHON) tests/test_m2.py
+	$(PYTHON) tests/test_m3.py
 
 capture: $(ROM)
 	$(PYTHON) tools/capture.py

@@ -20,6 +20,10 @@ SL_BASIN        = 4             ; M1-exact LFSR, Cinder Basin decode, travel, ca
 SL_RIDE_LOGIC   = 5             ; Ride logic, 40-col ridge, compass/gauges, landmarks, 48px HUD
 SL_TEXT         = 6             ; 96x80 text builder (Options) + landmark names
 SL_MAP_LOGIC    = 7             ; Colour Map logic, Trail Ride, Bresenham wires, 48px banners
+SL_STREET       = 8             ; Room 4: 192-line Town Street kernel + facades + sprites
+SL_STREET_LOGIC = 9             ; Town Street logic, 48px banner & M3 Economy engine
+SL_BLDG         = 10            ; Room 5: 96x80 Building Interiors logic (Saloon/Depot/Sheriff/Livery)
+SL_BLDG_TXT     = 11            ; 96x80 Building Interiors text & menu renderer
 ROOMTAB_SLICE   = SL_TITLE
 
         include "ls_defs.inc"
@@ -28,6 +32,8 @@ ROOM_TITLE      = 0
 ROOM_OPTS       = 1
 ROOM_MAP        = 2
 ROOM_RIDE       = 3
+ROOM_STREET     = 4
+ROOM_BLDG       = 5
 
 ; ------------------------------------------------------------------ Persistent Game ZP ($97..$AB = 21 bytes)
         org GAMEZP
@@ -173,6 +179,53 @@ MP_END
             ERR
         ENDIF
 
+; --- Room 4: Full-Colour 192-Line Town Street local ZP (uses ban_buf for 48px banner!) ---
+        org COLOR_LOCAL_ZP
+st_tod   ds 1                   ; 0=Noon, 1=Sunset, 2=Night (from tick)
+st_mnt   ds 1                   ; 1=mounted, 0=on foot (horse hitched)
+st_hx    ds 1                   ; horse X (12..136)
+st_hdir  ds 1                   ; horse REFP0 (0=R, 8=L)
+st_rx    ds 1                   ; rider X (12..136)
+st_rdir  ds 1                   ; rider REFP1 (0=R, 8=L)
+st_anim  ds 1                   ; stride anim counter
+st_mov   ds 1                   ; moving this frame
+st_ndoor ds 1                   ; 0=none, 1..4=Saloon/Depot/Sheriff/Livery
+st_nhrs  ds 1                   ; 1=on foot beside hitched horse
+st_bmode ds 1                   ; cached banner mode (triggers rebuild when changed)
+st_bdirty ds 1                  ; 1=rebuild ban_buf
+st_doorx ds 1                   ; active lit doorway X
+st_bcl   ds 2                   ; left COLUPF ptr (38B)
+st_bcr   ds 2                   ; right COLUPF ptr (38B)
+st_bbk   ds 2                   ; building COLUBK ptr (38B)
+st_dptr  ds 2                   ; door glow ptr (StDoorOn38 / StBlank38)
+st_lptr  ds 2                   ; Depot Morse lamp ptr (StLampOn38 / StBlank38)
+st_p0g   ds 2                   ; Horse gfx ptr (20B)
+st_p0c   ds 2                   ; Horse col ptr (20B)
+st_p1g   ds 2                   ; Rider gfx ptr (20B)
+st_p1c   ds 2                   ; Rider col ptr (20B)
+ST_END
+        IF ST_END > $EF
+            ECHO "Street ZP overflow:", ST_END
+            ERR
+        ENDIF
+
+; --- Room 5: 96x80 Warm-Parchment Town Building Interior local ZP ---
+        org HIRES_LOCAL_ZP
+bg_bldg  ds 1                   ; 0=Saloon, 1=Depot, 2=Sheriff, 3=Livery
+bg_town  ds 1                   ; current town id (0..6)
+bg_sub   ds 1                   ; 0=main menu, 1=rail destination picker
+bg_sel   ds 1                   ; cursor index (0..bg_max-1)
+bg_max   ds 1                   ; number of selectable menu items
+bg_step  ds 1                   ; incremental half-line draw step (0..15)
+bg_msg   ds 1                   ; status feedback message id (0..8)
+bg_seek  ds 1                   ; non-zero while seeking LFSR after TakeRail
+bg_tmp   ds 2
+BG_END
+        IF BG_END > $EF
+            ECHO "Bldg ZP overflow:", BG_END
+            ERR
+        ENDIF
+
 ; ================================================================== ROM SLICES
         seg code
 
@@ -214,6 +267,10 @@ MP_END
         rorg $F000
         include "ride_logic.inc"
         ECHO "SL_RIDE_LOGIC free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_RIDE_LOGIC overflow!"
+            ERR
+        ENDIF
 
 ; --- Slice 6: 96x80 Text Builder & Shared Strings ---
         org SL_TEXT * $800
@@ -228,6 +285,47 @@ MP_END
         ECHO "SL_MAP_LOGIC free:", [$F800 - *]d, "bytes"
         IF * > $F800
             ECHO "SL_MAP_LOGIC overflow!"
+            ERR
+        ENDIF
+
+; --- Slice 8: Room 4 — 192-Line Colour Town Street Kernel + Facades & Sprites ---
+        org SL_STREET * $800
+        rorg $F000
+        include "street_tables.inc"
+        include "street_kern.inc"
+        ECHO "SL_STREET free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_STREET overflow!"
+            ERR
+        ENDIF
+
+; --- Slice 9: Town Street Logic, 48px Banner & M3 Town Economy ---
+        org SL_STREET_LOGIC * $800
+        rorg $F000
+        include "street_logic.inc"
+        ECHO "SL_STREET_LOGIC free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_STREET_LOGIC overflow!"
+            ERR
+        ENDIF
+
+; --- Slice 10: Room 5 — 96x80 Warm-Parchment Building Interiors ---
+        org SL_BLDG * $800
+        rorg $F000
+        include "bldg.inc"
+        ECHO "SL_BLDG free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_BLDG overflow!"
+            ERR
+        ENDIF
+
+; --- Slice 11: 96x80 Building Interiors Text & Menu Renderer ---
+        org SL_BLDG_TXT * $800
+        rorg $F000
+        include "bldg_txt.inc"
+        ECHO "SL_BLDG_TXT free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_BLDG_TXT overflow!"
             ERR
         ENDIF
 

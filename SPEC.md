@@ -267,6 +267,7 @@ Before writing game logic, build three tiny 262-line test ROMs and judge them by
 - **Cut scenes (2026-12-08):** 12 to 16 short scenes of 96×80 stills and cards, at the story's turning points.
 - **Companion book (2026-12-08):** A printed, in-world lore book, written before the card text, that never gives away the ghost dispatch and is never needed to finish the game.
 - **Display options (2026-12-12):** The 96×80 scanlines-vs.-flicker choice is exposed both on the Left difficulty switch and on an in-game Options screen reachable by joystick. 48-pixel banners on colour kernels render solid at 60 fps with zero flicker.
+- **Navigation & manual note (2026-12-12):** Document clearly in the printed/PDF manual how Horizon Ride and the Territory Map work together: panning Left/Right on Horizon Ride displays live `HEAD: NORTH / EAST / SOUTH / WEST` in the 48-pixel banner, and pointing the Map cursor at any uncharted square and pressing Fire (`F:BACK`) automatically turns your horse to face that cardinal direction when returning to Horizon Ride. Also document `F:RIDE` (Trail Ride), `F:TOWN` (enter current town), and `F:CAMP` (camp in place when supplies are low).
 
 ## Open questions
 

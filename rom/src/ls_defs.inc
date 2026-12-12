@@ -67,7 +67,16 @@ ST_HEAT         = $2E           ;  1 byte: wire heat (low nib) | range heat (hig
 ST_CURX         = $2F           ;  1 byte: Map cursor X (0..15)
 ST_CURY         = $30           ;  1 byte: Map cursor Y (0..15)
 ST_OVL          = $31           ;  1 byte: Map overlay (0..2)
-ST_CLEAR_END    = $38
+ST_REP          = $32           ;  1 byte: rep_iron (low nib) | rep_range (high nib)
+ST_XP           = $33           ;  1 byte: player XP (0..255)
+ST_RANK         = $34           ;  1 byte: player rank (0..4)
+ST_TOWN_ID      = $35           ;  1 byte: active town id (0..6) in Street/Bldg
+ST_BLDG_ID      = $36           ;  1 byte: active building (0=Saloon,1=Depot,2=Sheriff,3=Livery)
+ST_STREET_X     = $37           ;  1 byte: saved Street horse/rider X (12..136)
+ST_JOB_DST      = $38           ;  1 byte: active delivery target town (0..6) or $FF
+ST_JOB_PAY      = $39           ;  1 byte: active delivery payout ($)
+ST_STORY        = $3A           ;  1 byte: main story stage (0..9)
+ST_CLEAR_END    = $40
 
 ; Macros for cross-slice FarCall
         MAC FAR ; slice, addr
