@@ -446,7 +446,34 @@ def main():
     cap_scene(8, "shot_story_end_splice.png")
     cap_scene(9, "shot_story_end_pull.png")
 
-    print("Captured 21 M2..M6 screenshots in build/ (bad_frames:", len(lab.bad_frames), ")")
+    # 22-23. M7: 80-bit / 25-digit Trail Log Save & Load screens (Room 9)!
+    lab.m.e3ram[1][0x64] = 0                # ST_LOG_MODE = 0 (Save)
+    lab.m.e3ram[1][0x65] = 3                # ST_LOG_RET = ROOM_RIDE
+    lab.m.ram[lab.sym["nextroom"] - 0x80] = 9
+    lab.frames(100)                         # wait for Div10 + full 96x80 render
+    tia.capture_frame(lab).save(os.path.join(BUILD, "shot_trail_save.png"))
+
+    lab.m.e3ram[1][0x64] = 1                # ST_LOG_MODE = 1 (Load)
+    lab.m.e3ram[1][0x65] = 1                # ST_LOG_RET = ROOM_OPTS
+    lab.m.ram[lab.sym["nextroom"] - 0x80] = 9
+    lab.frames(56)
+    for d in (0, 3, 1, 4, 9, 1, 3):
+        for _ in range(d):
+            lab.press("U")
+            lab.frames(4)
+        lab.press("R")
+        lab.frames(6)
+    lab.frames(28)
+    tia.capture_frame(lab).save(os.path.join(BUILD, "shot_trail_load.png"))
+
+    # 24. M7: SaveKey / AtariVox Port 2 status screen!
+    lab.m.e3ram[1][0x64] = 2                # ST_LOG_MODE = 2 (SaveKey Save)
+    lab.m.e3ram[1][0x65] = 3                # ST_LOG_RET = ROOM_RIDE
+    lab.m.ram[lab.sym["nextroom"] - 0x80] = 9
+    lab.frames(65)                          # probes Port 2 -> renders SaveKey screen
+    tia.capture_frame(lab).save(os.path.join(BUILD, "shot_savekey.png"))
+
+    print("Captured 24 M2..M7 screenshots in build/ (bad_frames:", len(lab.bad_frames), ")")
 
 
 if __name__ == "__main__":

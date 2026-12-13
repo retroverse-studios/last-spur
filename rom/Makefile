@@ -46,6 +46,7 @@ test: $(ROM)
 	$(PYTHON) tests/test_m4.py
 	$(PYTHON) tests/test_m5.py
 	$(PYTHON) tests/test_m6.py
+	$(PYTHON) tests/test_m7.py
 
 capture: $(ROM)
 	$(PYTHON) tools/capture.py

@@ -218,6 +218,7 @@ StreetWorkImpl
         rts
 
 .after_mv
+        FAR SL_AUDIO, AudioStreetTick
         jsr CheckStreetProx
         jmp StreetPrepPtrs
 

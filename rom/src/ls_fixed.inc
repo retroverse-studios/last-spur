@@ -868,6 +868,31 @@ StWriteByte
         pla
         rts
 
+; SkReadBuf / SkWriteBuf: read/write byte Y (0..127) in RAM_STATE+$0100 SaveKey staging buffer!
+        SUBROUTINE
+SkReadBuf
+        lda #RAM_STATE
+        sta $3E
+        lda $F100,y
+        pha
+        lda curslice
+        sta $3F
+        pla
+        rts
+
+        SUBROUTINE
+SkWriteBuf
+        pha
+        lda #RAM_STATE
+        sta $3E
+        pla
+        sta $F500,y
+        pha
+        lda curslice
+        sta $3F
+        pla
+        rts
+
         SUBROUTINE
 StBitIdx
         lda #RAM_STATE

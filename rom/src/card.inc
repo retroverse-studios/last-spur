@@ -369,22 +369,27 @@ CardWork
         lda #11                 ; "SITE ALREADY SEARCHED"
         jmp .show_msg_stay
 
-; --- Card 7: CAMP & TRAIL LOG MENU (0=Options, 1=Break Camp, 2=Stay Camped) ---
+; --- Card 7: CAMP & TRAIL LOG MENU (0=Save Code, 1=SaveKey P2, 2=Options) ---
 .act_camp_menu
         lda cd_sel
-        beq .cm_opts
+        beq .cm_save
         cmp #1
-        beq .cm_break
-        jmp .exit_c             ; Stay camped -> return to Horizon Ride!
-.cm_opts
-        lda #ROOM_OPTS          ; Open Room 1 Options (has RESUME GAME!)
+        beq .cm_sk
+        ; Choice 2: Open Room 1 Options (has RESUME GAME!)
+        lda #ROOM_OPTS
         sta nextroom
         rts
-.cm_break
-        lda gflags
-        and #$7F                ; clear at_camp
-        sta gflags
+.cm_save
+        lda #0                  ; Save / Display 25-digit Trail Log
+        beq .cm_go_tl
+.cm_sk  lda #2                  ; Save full 128-byte state to Port 2 SaveKey!
+.cm_go_tl
+        ldy #ST_LOG_MODE
+        jsr StWriteByte
         lda #ROOM_RIDE
+        ldy #ST_LOG_RET
+        jsr StWriteByte
+        lda #ROOM_TRAIL
         sta nextroom
         rts
 

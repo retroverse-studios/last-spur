@@ -319,9 +319,13 @@ def run_b_outlaw_branch_and_pull_ending():
     cm_hdr = rtxt(lab, 4).strip()
     res.append((lab.z("room") == 7 and "CAMP & TRAIL LOG" in cm_hdr,
                 f"DOWN while camped opens Camp & Trail Log menu ({cm_hdr!r})"))
-    lab.press(fire=True)            # Choice 0: OPTIONS (DISP / SEED) -> Room 1 Options!
+    lab.press("D")                  # Choice 1: SAVE TO SAVEKEY
+    lab.frames(16)
+    lab.press("D")                  # Choice 2: OPTIONS (DISP / SEED)
+    lab.frames(16)
+    lab.press(fire=True)            # -> Room 1 Options!
     lab.frames(46)
-    opt_r4 = rtxt(lab, 50).strip()
+    opt_r4 = rtxt(lab, 38).strip()
     res.append((lab.z("room") == 1 and "RESUME GAME" in opt_r4,
                 f"Camp Options shortcut opens Room 1 with RESUME GAME ({opt_r4!r})"))
     for _ in range(3):

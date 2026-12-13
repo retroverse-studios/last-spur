@@ -34,6 +34,10 @@ SL_ART0         = 18            ; M6: Cut-scene illustrations 0, 1, 2 (WP1..WP3)
 SL_ART1         = 19            ; M6: Cut-scene illustrations 3, 4, 5 (WP4..WP6)
 SL_ART2         = 20            ; M6: Cut-scene illustrations 6, 7, 8 (WP7, WP8, Ending A)
 SL_ART3         = 21            ; M6: Cut-scene illustration 9 (Ending B) + Story Text Deck
+SL_TRAIL        = 22            ; Room 9: 80-bit / 25-digit Trail Log Save & Restore Engine
+SL_TRAIL_TXT    = 23            ; M7: Trail Log 96x80 renderer & keypad/joystick UI
+SL_AUDIO        = 24            ; M7: TIA Western Title theme, hoofbeats, campfire & SFX
+SL_SAVEKEY      = 25            ; M7: SaveKey / AtariVox 24LC256 I2C EEPROM driver (Port 2)
 ROOMTAB_SLICE   = SL_TITLE
 
         include "ls_defs.inc"
@@ -47,6 +51,7 @@ ROOM_BLDG       = 5
 ROOM_SHOW       = 6
 ROOM_CARD       = 7
 ROOM_STORY      = 8
+ROOM_TRAIL      = 9
 
 ; ------------------------------------------------------------------ Persistent Game ZP ($97..$AB = 21 bytes)
         org GAMEZP
@@ -307,6 +312,25 @@ SC_END
             ERR
         ENDIF
 
+; --- Room 9: 96x80 80-Bit / 25-Digit Trail Log Password local ZP ---
+        org HIRES_LOCAL_ZP
+tl_mode      ds 1               ; 0=Save (display 25 digits), 1=Load (enter 25 digits)
+tl_ret       ds 1               ; return room
+tl_phase     ds 1               ; 0=encoding, 1=ready/interactive, 2=decoding, 3=seeking LFSR
+tl_step      ds 1               ; 96x80 draw half-line (0..17)
+tl_pos       ds 1               ; cursor digit index (0..24) in Load mode
+tl_msg       ds 1               ; status message id (0=none, 1=SAVED, 2=INVALID, 3=RESTORED)
+tl_di        ds 1               ; digit index for incremental encode/decode (0..24)
+tl_half      ds 1               ; 0 or 1 for 2x40-bit Div10 split
+tl_rem       ds 1               ; running remainder across 40-bit halves
+tl_ovf       ds 1               ; overflow flag during Mul10 decode
+tl_b         ds 10              ; 80-bit big-endian integer (tl_b+0=MSB .. tl_b+9=LSB)
+TL_END
+        IF TL_END > $EF
+            ECHO "Trail ZP overflow:", TL_END
+            ERR
+        ENDIF
+
 ; ================================================================== ROM SLICES
         seg code
 
@@ -507,6 +531,46 @@ SC_END
         ECHO "SL_ART3 free:", [$F800 - *]d, "bytes"
         IF * > $F800
             ECHO "SL_ART3 overflow!"
+            ERR
+        ENDIF
+
+; --- Slice 22: Room 9 — 80-Bit / 25-Digit Trail Log Save & Restore Engine ---
+        org SL_TRAIL * $800
+        rorg $F000
+        include "trail.inc"
+        ECHO "SL_TRAIL free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_TRAIL overflow!"
+            ERR
+        ENDIF
+
+; --- Slice 23: M7 Trail Log 96x80 Renderer ---
+        org SL_TRAIL_TXT * $800
+        rorg $F000
+        include "trail_txt.inc"
+        ECHO "SL_TRAIL_TXT free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_TRAIL_TXT overflow!"
+            ERR
+        ENDIF
+
+; --- Slice 24: M7 TIA Western Title Theme & Frontier Audio SFX ---
+        org SL_AUDIO * $800
+        rorg $F000
+        include "audio.inc"
+        ECHO "SL_AUDIO free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_AUDIO overflow!"
+            ERR
+        ENDIF
+
+; --- Slice 25: M7 SaveKey / AtariVox 24LC256 I2C EEPROM Driver (Port 2) ---
+        org SL_SAVEKEY * $800
+        rorg $F000
+        include "savekey.inc"
+        ECHO "SL_SAVEKEY free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_SAVEKEY overflow!"
             ERR
         ENDIF
 

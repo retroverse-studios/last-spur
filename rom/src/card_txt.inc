@@ -296,7 +296,7 @@ P2_3    .byte "HAND ON HIS IRON.",0
 P2_4    .byte "PRICE. NO EASY ESCAPE.",0
 P2_5    .byte "SWAP COAT OR DRAW IRON.",0
 P2_6    .byte "FRONTIER LANDMARK SITE.",0
-P2_7    .byte "OPTIONS OR BREAK CAMP:",0
+P2_7    .byte "SAVE LOG, OPT, OR RIDE:",0
 
 ; Choices (8 cards x 3 slots = 24 pointers)
 CdChLo  .byte <C00,<C01,<C01
@@ -341,9 +341,9 @@ C60     .byte "SEARCH SITE (+$25)",0
 C61     .byte "MAKE CAMP UNTIL DAWN",0
 C62     .byte "RIDE ON",0
 
-C70     .byte "OPTIONS (DISP / SEED)",0
-C71     .byte "BREAK CAMP (RIDE ON)",0
-C72     .byte "STAY CAMPED",0
+C70     .byte "SAVE TRAIL LOG (CODE)",0
+C71     .byte "SAVE TO SAVEKEY (P2)",0
+C72     .byte "OPTIONS (DISP / SEED)",0
 
 ; Outcome Messages (1..11)
 CdMsgLo .byte 0,<CM1,<CM2,<CM3,<CM4,<CM5,<CM6,<CM7,<CM8,<CM9,<CM10,<CM11

@@ -27,7 +27,11 @@ RideInit
 
         SUBROUTINE
 RideWork
-        ldy #<RideWorkImpl
+        cmp #0
+        bne .rw_go
+        FAR SL_AUDIO, AudioRideTick
+        lda #0
+.rw_go  ldy #<RideWorkImpl
         sty fvec
         ldy #>RideWorkImpl
         sty fvec+1

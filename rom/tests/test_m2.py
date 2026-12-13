@@ -88,9 +88,9 @@ def main():
 
     # ------------------------------------------------------------------ 2. Warm-Parchment Options (Room 1)
     results.append((lab.z("room") == 1, f"enters Room 1 (Warm-Parchment Options), got {lab.z('room')}"))
-    h0 = lab.text(6, FONT).strip()
-    o0 = lab.text(20, FONT).strip()
-    o1 = lab.text(30, FONT).strip()
+    h0 = lab.text(4, FONT).strip()
+    o0 = lab.text(14, FONT).strip()
+    o1 = lab.text(22, FONT).strip()
     results.append(("LAST SPUR OPTIONS" in h0 and "1879" in o0 and "SCANLINES" in o1,
                     f"Options screen OK ({h0!r} | {o0!r} | {o1!r})"))
 
@@ -104,12 +104,12 @@ def main():
     lab.press("D")
     lab.press("R")
     lab.frames(16)
-    o1_flk = lab.text(30, FONT).strip()
+    o1_flk = lab.text(22, FONT).strip()
     results.append((lab.z("flicker") == 1 and "FLICKER" in o1_flk,
                     f"Options toggles to 30Hz Flicker (flicker={lab.z('flicker')}, {o1_flk!r})"))
     lab.press(fire=True)
     lab.frames(16)
-    o1_scn = lab.text(30, FONT).strip()
+    o1_scn = lab.text(22, FONT).strip()
     results.append((lab.z("flicker") == 0 and "SCANLINES" in o1_scn,
                     f"Options toggles back to Scanlines (flicker={lab.z('flicker')}, {o1_scn!r})"))
 

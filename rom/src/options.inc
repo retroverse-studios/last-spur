@@ -16,6 +16,7 @@ OptsInit
         sta op_sel
         sta op_step
         sta op_dirty
+        sta op_tmp              ; 0 = LOAD TRAIL LOG (code), 1 = LOAD SAVEKEY (P2)
         lda #$FF
         sta cur
         rts
@@ -57,11 +58,12 @@ OptsWork
         ; RESET -> back to Western Title
         lda btnNew
         and #$01
-        beq .chk_up
+        beq .chk_sel
         lda #ROOM_TITLE
         sta nextroom
         rts
 
+.chk_sel
         ; SELECT -> resume active game directly (if started!)
         lda btnNew
         and #$02
@@ -86,7 +88,7 @@ OptsWork
         and #$20                ; DOWN
         beq .chk_lr
         lda op_sel
-        cmp #3
+        cmp #4
         bcs .chk_lr
         inc op_sel
         lda #$01
@@ -100,7 +102,17 @@ OptsWork
         beq .chg_seed
         cpx #1
         beq .tog_disp
+        cpx #4
+        beq .tog_load
         jmp .chk_fire
+.tog_load
+        lda op_tmp
+        eor #1
+        sta op_tmp
+        lda #$01
+        ora op_dirty
+        sta op_dirty
+        jmp .draw
 
 .chg_seed
         lda joyNew
@@ -142,6 +154,8 @@ OptsWork
         beq .tog_disp
         cmp #2
         beq .new_game
+        cmp #4
+        beq .load_log
         ; op_sel == 3: RESUME GAME (if game started) or BACK TO TITLE!
         lda gflags
         and #$40
@@ -151,6 +165,19 @@ OptsWork
         rts
 .resume_g
         lda #ROOM_RIDE
+        sta nextroom
+        rts
+.load_log
+        lda #1                  ; Load / Enter 25-digit Trail Log
+        ldx op_tmp
+        beq .ll_go
+        lda #3                  ; Load full 128-byte save from Port 2 SaveKey!
+.ll_go  ldy #ST_LOG_MODE
+        jsr StWriteByte
+        lda #ROOM_OPTS
+        ldy #ST_LOG_RET
+        jsr StWriteByte
+        lda #ROOM_TRAIL
         sta nextroom
         rts
 
@@ -178,30 +205,30 @@ OptsWork
         sta op_dirty
         rts
 
-; --- Incremental 96x80 text drawing (14 half-lines = 7 rows!) ---
+; --- Incremental 96x80 text drawing (16 half-lines = 8 rows!) ---
 .draw   lda op_step
-        cmp #14
+        cmp #16
         bcc .init_draw
         lda op_dirty
         beq .done
         TIME_LEFT HUD_TICKS
         bcc .done
-        ; Sweep interactive menu rows: half-lines 2..9 (op_step 14..21)!
+        ; Sweep interactive menu rows: half-lines 2..11 (op_step 16..25)!
         lda op_step
-        cmp #22
+        cmp #26
         bcc .sweep
-        lda #14
+        lda #16
         sta op_step
 .sweep  sec
-        sbc #12                 ; 14->2 .. 21->9
+        sbc #14                 ; 16->2 .. 25->11
         inc op_step
         FAR_A SL_TEXT, TxtDrawOpts
         lda op_step
-        cmp #22
+        cmp #26
         bcc .done
         lda #0
         sta op_dirty
-        lda #14
+        lda #16
         sta op_step
 .done   rts
 

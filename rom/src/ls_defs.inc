@@ -94,7 +94,12 @@ ST_SIDE_BITS    = $60           ;  1 byte: 5-bit side-story / landmark-cleared f
 ST_SCENE_ID     = $61           ;  1 byte: Active Cut Scene id (0..9) for Room 8
 ST_SCENE_RET    = $62           ;  1 byte: Room to return to after Cut Scene
 ST_STORY_POST   = $63           ;  1 byte: Non-zero when returning from WP6 Showdown!
-ST_CLEAR_END    = $64
+ST_LOG_MODE     = $64           ;  1 byte: Room 9 mode (0=CodeSave, 1=CodeLoad, 2=SaveKeySave, 3=SaveKeyLoad)
+ST_LOG_RET      = $65           ;  1 byte: Room to return to from Room 9 Trail Log
+ST_LOG_TMP      = $66           ; 10 bytes: 80-bit scratch for Mul10 decode ($66..$6F)
+ST_LOG_DIG      = $70           ; 25 bytes: 25 decimal digits (0..9) for Trail Log ($70..$88)
+ST_SK_PAGE      = $F100         ; 128-byte SaveKey staging buffer in RAM_STATE ($0100..$017F)
+ST_CLEAR_END    = $64           ; NOTE: Keep ST_CLEAR_END at $64 (Trail Log buffers are transient!)
 
 ; Macros for cross-slice FarCall
         MAC FAR ; slice, addr

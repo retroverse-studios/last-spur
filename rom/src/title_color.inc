@@ -80,6 +80,7 @@ TitleWork
         bne .ret                ; Overscan idle
 
         jsr SyncDisplay
+        FAR SL_AUDIO, AudioTitleTick
 
         ; Up / Down: toggle ti_sel (0 = SET OUT, 1 = OPTIONS)
         lda joyNew

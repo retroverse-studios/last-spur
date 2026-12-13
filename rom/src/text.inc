@@ -311,10 +311,27 @@ TxtDrawOpts
         jmp .fl
 .n4     cmp #5
         bne .n5
+        lda #4
+        jsr .cursor
+        lda op_tmp
+        bne .ld_sk
+        lda #<StrLoadLog
+        sta mw
+        lda #>StrLoadLog
+        sta mw+1
+        jmp .pr_ld
+.ld_sk  lda #<StrLoadSk
+        sta mw
+        lda #>StrLoadSk
+        sta mw+1
+.pr_ld  jsr TxtStr
+        jmp .fl
+.n5     cmp #6
+        bne .n6
         lda #<StrOpCtl1
         ldx #>StrOpCtl1
         jmp .direct
-.n5     lda #<StrOpCtl2
+.n6     lda #<StrOpCtl2
         ldx #>StrOpCtl2
 .direct ; Direct ROM DrawStr (skips TxtCh loop -> saves ~950 cycles!)
         clc
@@ -345,7 +362,7 @@ TxtDrawOpts
         lda #' 
         jmp TxtCh
 
-OpRow   .byte 6, 20, 30, 40, 50, ST_ROW, KN_ROW
+OpRow   .byte 4, 14, 22, 30, 38, 46, 62, KN_ROW
 
 StrOpHdr     .byte "   LAST SPUR OPTIONS",0
 StrSeed      .byte "SEED: ",0
@@ -356,6 +373,8 @@ StrFlick     .byte "FLICKER   <L/R>",0
 StrNewGame   .byte "NEW GAME",0
 StrBack      .byte "BACK TO TITLE",0
 StrResume    .byte "RESUME GAME",0
+StrLoadLog   .byte "LOAD: TRAIL LOG <L/R>",0
+StrLoadSk    .byte "LOAD: SAVEKEY   <L/R>",0
 StrOpCtl1    .byte "RIDE:UP CAMP:DN  MAP:SEL",0
 StrOpCtl2    .byte "FIRE:OK L/R:CHG  SW:DISP",0
 
