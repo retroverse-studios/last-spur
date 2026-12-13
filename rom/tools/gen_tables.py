@@ -887,6 +887,140 @@ def write_street_tables(path):
         f.write("\n".join(out) + "\n")
 
 
+def write_show_tables(path):
+    """Generate Room 6 (M5 High Noon Showdown) sprites, palettes & canyon horizon."""
+    def bits8(s):
+        v = 0
+        for ch in s.replace(" ", ""):
+            v = (v << 1) | (0 if ch == "." else 1)
+        return v
+
+    def pack_pf20(row):
+        b = [0 if ch == "." else 1 for ch in row]
+        pf0 = (b[0] << 4) | (b[1] << 5) | (b[2] << 6) | (b[3] << 7)
+        pf1 = 0
+        for bit in b[4:12]:
+            pf1 = (pf1 << 1) | bit
+        pf2 = 0
+        for i, bit in enumerate(b[12:20]):
+            pf2 |= (bit << i)
+        return pf0, pf1, pf2
+
+    sky_presets = [
+        [0x86, 0x96, 0x98, 0x9A, 0xAC, 0xFE, 0x1E, 0x2E],  # 0: Drifter / High Noon
+        [0x72, 0x62, 0x52, 0x44, 0x36, 0x38, 0x2A, 0x1E],  # 1: Gunhand / Sunset
+        [0x00, 0x70, 0x60, 0x52, 0x42, 0x34, 0x26, 0x28],  # 2: Deadeye / Dusk
+    ]
+    env_presets = [
+        (0xAC, 0x42, 0xFC, 0xFA, 0xF8, 0x1E, 44),  # Drifter (44f ~730ms)
+        (0x2C, 0x50, 0x2C, 0x2A, 0x28, 0x1E, 30),  # Gunhand (30f ~500ms)
+        (0x38, 0x60, 0x38, 0x36, 0x26, 0x2E, 22),  # Deadeye (22f ~365ms)
+    ]
+    canyon_20 = [
+        "....................",
+        "....................",
+        "####................",
+        "#####...............",
+        "######..............",
+        "#######.............",
+        "#######....###......",
+        "########..#####.....",
+        "########..######....",
+        "#########.#######...",
+        "################....",
+        "#################...",
+        "##################..",
+        "###################.",
+        "####################",
+        "####################",
+    ]
+    pose_stance = [
+        "........", "..XXXX..", "XXXXXXXX", "..XXXX..", "..XXXX..", "..XXXX..",
+        ".XXXXXX.", ".XXXXXX.", ".XXXXXX.", ".XXXXXX.", ".XXXXXX.", ".XXXXXX.",
+        ".XXXXX.X", ".XXXXXX.", ".XXXXXX.", ".XXXXXX.", ".XXXXXX.", ".XXXXXX.",
+        ".XX..XX.", ".XX..XX.", ".XX..XX.", ".XX..XX.", ".XX..XX.", ".XX..XX.",
+        ".XX..XX.", ".XX..XX.", ".XX..XX.", ".XXX.XXX", "........", "........",
+    ]
+    pose_bluff = [
+        "........", "........", "...XXXX.", ".XXXXXXX", "..XXXX..", "..XXXX..",
+        ".XXXXXXX", ".XXXXXX.", ".XXXXXX.", ".XXXXXX.", ".XXXXX.X", ".XXXXXX.",
+        ".XXXXXX.", ".XXXXXX.", ".XXXXXX.", ".XXXXXX.", ".XXXXXX.", ".XXXXXX.",
+        ".XX..XX.", ".XX..XX.", ".XX..XX.", ".XX..XX.", ".XX..XX.", ".XX..XX.",
+        ".XX..XX.", ".XX..XX.", ".XX..XX.", ".XXX.XXX", "........", "........",
+    ]
+    pose_twitch = [
+        "........", "........", "........", "..XXXX..", "XXXXXXXX", "..XXXX..",
+        "..XXXX..", ".XXXXXX.", "XXXXXXX.", "XXXXXX..", "XXXXXX..", "XXXXX.XX",
+        "XXXXX.XX", "XXXXXXX.", "XXXXXXX.", "XXXXXXX.", "XX..XXX.", "XX...XX.",
+        ".XX..XX.", ".XX..XX.", ".XX..XX.", ".XX..XX.", "XX....XX", "XX....XX",
+        "XX....XX", "XX....XX", "XX....XX", "XXX..XXX", "........", "........",
+    ]
+    pose_fire = [
+        "........", "........", "..XXXX..", "XXXXXXXX", "..XXXX..", "..XXXX..",
+        ".XXXXXX.", "XXXXXXX.", "XXXXX...", "XXXXXXXX", "XXXXXXXX", "XXXXX...",
+        "XXXXX...", ".XXXXX..", ".XXXXXX.", "XXXXXXX.", "XX..XXX.", ".XX..XX.",
+        ".XX..XX.", ".XX..XX.", ".XX..XX.", ".XX..XX.", ".XX..XX.", ".XX..XX.",
+        ".XX..XX.", ".XX..XX.", ".XX..XX.", ".XXX.XXX", "........", "........",
+    ]
+    pose_down = [
+        "........", "........", "........", "........", "........", "........",
+        "........", "........", "........", "........", "........", "........",
+        "........", "........", "........", "........", "........", "........",
+        "........", "........", "........", "........", ".....XX.", "....XXXX",
+        "..XXXX..", ".XXXXXXX", "XXXXXXXX", "XXXXXXXX", ".XXXXXX.", "........",
+    ]
+    player_col = [
+        0x00, 0x00, 0x00, 0x26, 0x26, 0x44, 0x0E, 0x0E,
+        0x0E, 0x0C, 0x82, 0x82, 0x26, 0x00, 0x02, 0x82,
+        0x82, 0x80, 0x82, 0x82, 0x82, 0x80, 0x80, 0x80,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    ]
+    opp_col = [
+        0x00, 0x00, 0x00, 0x26, 0x26, 0x44, 0x02, 0x02,
+        0x02, 0x00, 0x00, 0x02, 0x0C, 0x00, 0x00, 0x02,
+        0x02, 0x00, 0x02, 0x02, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    ]
+    opp_twitch_col = [
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x0E, 0x46, 0x02,
+        0x02, 0x00, 0x00, 0x1E, 0x0E, 0x1E, 0x00, 0x02,
+        0x02, 0x00, 0x02, 0x02, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    ]
+
+    out = ["; Auto-generated Showdown tables (M5 Room 6) — DO NOT EDIT BY HAND.", ""]
+    for b in range(8):
+        out += emit_bytes(f"ShSkyB{b}", [sky_presets[p][b] for p in range(3)])
+    env_names = ["ShHorizBk", "ShRidgePF", "ShGndFar", "ShGndMid", "ShGndNear", "ShSunCol", "ShOppWin"]
+    for i, nm in enumerate(env_names):
+        out += emit_bytes(nm, [env_presets[p][i] for p in range(3)])
+    canyon = [pack_pf20(r) for r in reversed(canyon_20)]
+    out += emit_bytes("ShCanPF0", [c[0] for c in canyon])
+    out += emit_bytes("ShCanPF1", [c[1] for c in canyon])
+    out += emit_bytes("ShCanPF2", [c[2] for c in canyon])
+
+    # Single 256B page: 5 poses x 30B (150B) + 3 palettes x 30B (90B) = 240B <= 256!
+    out += ["", "        ALIGN 256"]
+    for nm, art in [("ShPoseStance", pose_stance), ("ShPoseBluff", pose_bluff),
+                    ("ShPoseTwitch", pose_twitch), ("ShPoseFire", pose_fire),
+                    ("ShPoseDown", pose_down)]:
+        out += emit_bytes(nm, [bits8(r) for r in reversed(art)])
+    out += emit_bytes("ShPlayerCol", list(reversed(player_col)))
+    out += emit_bytes("ShOppCol", list(reversed(opp_col)))
+    out += emit_bytes("ShOppTwCol", list(reversed(opp_twitch_col)))
+
+    out += [
+        "",
+        "        MAC EMIT_SHOW_PTR_TABLES",
+        "ShPoseLo .byte <ShPoseStance,<ShPoseBluff,<ShPoseTwitch,<ShPoseFire,<ShPoseDown",
+        "ShPoseHi .byte >ShPoseStance,>ShPoseBluff,>ShPoseTwitch,>ShPoseFire,>ShPoseDown",
+        "ShOppWinL .byte 44, 30, 22",
+        "        ENDM",
+    ]
+    with open(path, "w") as f:
+        f.write("\n".join(out) + "\n")
+
+
 def main():
     out_dir = sys.argv[1] if len(sys.argv) > 1 else "build/gen"
     os.makedirs(out_dir, exist_ok=True)
@@ -894,7 +1028,8 @@ def main():
     write_ride_tables(os.path.join(out_dir, "ride_tables.inc"))
     write_title_tables(os.path.join(out_dir, "title_tables.inc"))
     write_street_tables(os.path.join(out_dir, "street_tables.inc"))
-    print(f"Generated basin, ride, title, and street tables in {out_dir}")
+    write_show_tables(os.path.join(out_dir, "show_tables.inc"))
+    print(f"Generated basin, ride, title, street, and show tables in {out_dir}")
 
 
 if __name__ == "__main__":

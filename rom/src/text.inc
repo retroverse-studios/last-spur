@@ -294,11 +294,20 @@ TxtDrawOpts
         bne .n4
         lda #3
         jsr .cursor
+        lda gflags
+        and #$40
+        bne .res_lbl
         lda #<StrBack
         sta mw
         lda #>StrBack
         sta mw+1
-        jsr TxtStr
+        jmp .pr_b
+.res_lbl
+        lda #<StrResume
+        sta mw
+        lda #>StrResume
+        sta mw+1
+.pr_b   jsr TxtStr
         jmp .fl
 .n4     cmp #5
         bne .n5
@@ -346,6 +355,7 @@ StrScan      .byte "SCANLINES <L/R>",0
 StrFlick     .byte "FLICKER   <L/R>",0
 StrNewGame   .byte "NEW GAME",0
 StrBack      .byte "BACK TO TITLE",0
+StrResume    .byte "RESUME GAME",0
 StrOpCtl1    .byte "RIDE:UP CAMP:DN  MAP:SEL",0
 StrOpCtl2    .byte "FIRE:OK L/R:CHG  SW:DISP",0
 

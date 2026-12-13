@@ -580,7 +580,11 @@ StepTravel
         bne .done
 
 .do_collapse
+BasinCollapse
         jsr NearestTown         ; X = town id
+        lda gflags
+        and #$7F                ; clear at_camp
+        sta gflags
         lda TownX,x
         sta px
         lda TownY,x

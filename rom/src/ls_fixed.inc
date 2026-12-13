@@ -279,9 +279,6 @@ FrameHires
         sta VDELP1
         sta REFP0
         sta REFP1
-        sta PF0
-        sta PF1
-        sta PF2
 
         ldx #0
         lda flicker
@@ -304,6 +301,10 @@ FrameHires
         sta HMOVE
         jsr ReadInput
         sta HMCLR
+        lda #0                  ; cleared here so .place stays <= cycle 68 in BOTH Scanlines & Flicker!
+        sta PF0
+        sta PF1
+        sta PF2
 
         lda #0
         jsr Work
@@ -764,6 +765,58 @@ FarJump sta fsave
         sty $3F
         lda fsave
         jmp (fvec)
+
+; PicWriteRow: writes 12 bytes from g_txtbuf[0..11] into RAM_PIC at screen row A (0=top..79=bot)
+        SUBROUTINE
+PicWriteRow
+        sta r0
+        lda #79
+        sec
+        sbc r0
+        tay
+        lda #RAM_PIC
+        sta $3E
+        ldx #11
+.lp     lda ColWLo,x
+        sta wp
+        lda ColWHi,x
+        sta wp+1
+        lda g_txtbuf,x
+        sta (wp),y
+        dex
+        bpl .lp
+        lda curslice
+        sta $3F
+        rts
+
+; PicXorByte: XORs A (mask) into RAM_PIC at col X (0..11), screen row r1 (0=top..79=bot)!
+        SUBROUTINE
+PicXorByte
+        sta r0
+        lda #79
+        sec
+        sbc r1
+        tay
+        lda ColWLo,x
+        sta wp
+        lda ColWHi,x
+        sec
+        sbc #4
+        sta wp+1
+        lda #RAM_PIC
+        sta $3E
+        lda (wp),y
+        eor r0
+        ldx wp+1
+        inx
+        inx
+        inx
+        inx
+        stx wp+1
+        sta (wp),y
+        lda curslice
+        sta $3F
+        rts
 
         SUBROUTINE
 SyncDisplay

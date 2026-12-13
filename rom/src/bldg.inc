@@ -45,7 +45,7 @@ CalcBldgMax
         sta bg_max
         rts
 
-BldgMaxTab .byte 4, 4, 3, 5     ; Saloon=4, Depot=4, Sheriff=3, Livery=5
+BldgMaxTab .byte 5, 5, 3, 5     ; Saloon=5, Depot=5, Sheriff=3, Livery=5
 
 ; ------------------------------------------------------------------ BldgWork
         SUBROUTINE
@@ -57,7 +57,8 @@ BldgWork
         bne .do_seek
         TIME_LEFT 40
         bcc .ret_w
-        FAR SL_WIRE, WireRailCheck
+        FAR SL_WIRE, WireRailCheck      ; A = ROOM_STREET or ROOM_SHOW (if bounty showdown!)
+        sta bg_tmp+1
         lda #1
         sta bg_seek
         rts
@@ -77,7 +78,7 @@ BldgWork
         FAR_A SL_BASIN, DecodeSector
         lda #0
         sta bg_seek
-        lda #ROOM_STREET
+        lda bg_tmp+1
         sta nextroom
 .ret_w  rts
 
@@ -140,37 +141,44 @@ BldgWork
         sta bg_step
         jmp .draw
 
-.chk_lr ; LEFT/RIGHT on Livery row 2 cycles which Tool (0..3) to buy!
+.chk_lr ; LEFT/RIGHT on Livery row 2 cycles Tool (0..3), OR Saloon row 3 cycles Talk Card (0..2)!
         lda bg_sub
         bne .chk_fire
         lda bg_bldg
+        beq .lr_sal
         cmp #3                  ; Livery?
         bne .chk_fire
         lda bg_sel
         cmp #2                  ; Tools row?
         bne .chk_fire
+        lda #$03                ; wrap mod 4
+        bne .lr_go
+.lr_sal lda bg_sel
+        cmp #3                  ; Talk/Contracts row?
+        bne .chk_fire
+        lda #$02                ; wrap 0..2
+.lr_go  sta r2
         lda joyNew
         and #$80                ; RIGHT
         beq .chk_l
+        inc bg_tmp
         lda bg_tmp
-        clc
-        adc #1
-        and #$03
-        sta bg_tmp
+        cmp r2
+        bcc .lr_red
+        beq .lr_red
         lda #0
+        sta bg_tmp
+.lr_red lda #0
         sta bg_step
-        jmp .draw
+        rts
 .chk_l  lda joyNew
         and #$40                ; LEFT
         beq .chk_fire
-        lda bg_tmp
-        sec
-        sbc #1
-        and #$03
+        dec bg_tmp
+        bpl .lr_red
+        lda r2
         sta bg_tmp
-        lda #0
-        sta bg_step
-        jmp .draw
+        jmp .lr_red
 
 .chk_fire
         lda btnNew
@@ -234,16 +242,35 @@ BldgWork
         sta bg_seek
         rts
 
-; --- Building 0: SALOON (0=Delivery, 1=Rest, 2=Outlaw Heist, 3=Leave) ---
+; --- Building 0: SALOON (0=Delivery, 1=Rest, 2=Outlaw Heist, 3=Talk/Contracts, 4=Leave) ---
 .act_saloon
         lda bg_sel
-        beq .do_deliv
-        cmp #1
+        bne .as_1
+        jmp .do_deliv
+.as_1   cmp #1
         bne .as_2
         jmp .do_rest
 .as_2   cmp #2
         beq .do_raid
+        cmp #3
+        beq .do_talk
         jmp .exit_st
+.do_talk
+        lda bg_tmp              ; 0=Marshal Duel, 1=Saloon Rumor, 2=Range Smuggler
+        cmp #3
+        bcc .tk_ok
+        lda #0
+.tk_ok  ldy #ST_CARD_ID
+        jsr StWriteByte
+        lda #ROOM_BLDG
+        ldy #ST_CARD_RET
+        jsr StWriteByte
+        lda bg_town
+        ldy #ST_CARD_PAR
+        jsr StWriteByte
+        lda #ROOM_CARD
+        sta nextroom
+        rts
 .do_raid
         FAR SL_STREET_LOGIC, EconOutlawRaid
         pha
@@ -252,7 +279,7 @@ BldgWork
         pla
         jmp .msg_done
 
-; --- Building 1: TELEGRAPH DEPOT (0=Rail, 1=Delivery, 2=Wire Spurs, 3=Leave) ---
+; --- Building 1: TELEGRAPH DEPOT (0=Rail, 1=Delivery, 2=Wire Spurs, 3=Ghost Dispatch, 4=Leave) ---
 .act_depot
         lda bg_sel
         beq .open_rail
@@ -260,7 +287,15 @@ BldgWork
         beq .do_deliv
         cmp #2
         beq .open_wire
+        cmp #3
+        beq .do_story
         jmp .exit_st
+.do_story
+        FAR SL_STORY, StoryTryBldg
+        beq .st_launched
+        jmp .msg_done
+.st_launched
+        rts
 .open_wire
         lda #2
         sta bg_sub

@@ -62,6 +62,17 @@ OptsWork
         sta nextroom
         rts
 
+        ; SELECT -> resume active game directly (if started!)
+        lda btnNew
+        and #$02
+        beq .chk_up
+        lda gflags
+        and #$40
+        beq .chk_up
+        lda #ROOM_RIDE
+        sta nextroom
+        rts
+
 .chk_up lda joyNew
         and #$10                ; UP
         beq .chk_dn
@@ -131,8 +142,15 @@ OptsWork
         beq .tog_disp
         cmp #2
         beq .new_game
-        ; op_sel == 3: BACK TO TITLE
+        ; op_sel == 3: RESUME GAME (if game started) or BACK TO TITLE!
+        lda gflags
+        and #$40
+        bne .resume_g
         lda #ROOM_TITLE
+        sta nextroom
+        rts
+.resume_g
+        lda #ROOM_RIDE
         sta nextroom
         rts
 

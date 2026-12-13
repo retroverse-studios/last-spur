@@ -82,7 +82,19 @@ ST_WIT_X        = $48           ;  4 bytes: witness X (0..15)
 ST_WIT_Y        = $4C           ;  4 bytes: witness Y (0..15)
 ST_WIT_DST      = $50           ;  4 bytes: witness target town id (0..6)
 ST_WIT_TTL      = $54           ;  4 bytes: witness TTL steps remaining
-ST_CLEAR_END    = $58
+ST_DUEL_DIFF    = $58           ;  1 byte: Showdown difficulty (0=Drifter, 1=Gunhand, 2=Deadeye)
+ST_DUEL_TYPE    = $59           ;  1 byte: 0=Contract/Duel, 1=Trail Ambush, 2=Bounty Fight
+ST_DUEL_RET     = $5A           ;  1 byte: Room to return to after Showdown win
+ST_DUEL_RES     = $5B           ;  1 byte: Last Showdown outcome (0=none,1=clean,2=lightn,3=early,4=slow)
+ST_CARD_ID      = $5C           ;  1 byte: Active 96x80 Card id (0..15)
+ST_CARD_RET     = $5D           ;  1 byte: Room to return to from Card
+ST_CARD_PAR     = $5E           ;  1 byte: Extra card parameter (landmark/town id)
+ST_SHOWS_WON    = $5F           ;  1 byte: Total showdowns won
+ST_SIDE_BITS    = $60           ;  1 byte: 5-bit side-story / landmark-cleared flags
+ST_SCENE_ID     = $61           ;  1 byte: Active Cut Scene id (0..9) for Room 8
+ST_SCENE_RET    = $62           ;  1 byte: Room to return to after Cut Scene
+ST_STORY_POST   = $63           ;  1 byte: Non-zero when returning from WP6 Showdown!
+ST_CLEAR_END    = $64
 
 ; Macros for cross-slice FarCall
         MAC FAR ; slice, addr

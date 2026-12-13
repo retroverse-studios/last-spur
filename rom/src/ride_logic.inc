@@ -146,28 +146,21 @@ RideWorkImpl
         lda joyNew
         and #$20                ; DOWN
         bne .do_camp
-        ; FIRE: if camped -> break camp; if standing in an Iron Line town -> ENTER TOWN STREET!
-        ; Otherwise -> Make Camp!
+        ; FIRE: if camped -> break camp; else enter Town / Story / Outlaw Camp / Make Camp!
         lda btnNew
         and #$80                ; FIRE
         beq .chk_pan
         bit gflags
         bmi .break_camp
-        lda sec_lm
-        cmp #LM_TOWNS
-        bcs .do_camp
-        ldy #ST_TOWN_ID
-        jsr StWriteByte
-        lda #36
-        ldy #ST_STREET_X
-        jsr StWriteByte
-        lda #ROOM_STREET
-        sta nextroom
+        FAR SL_STORY, StoryTryRideFire
+        beq .do_camp
         rts
 .do_camp
         bit gflags
-        bmi .break_camp
-        FAR SL_BASIN, MakeCamp
+        bpl .mk_cmp
+        FAR SL_CARD, OpenCampMenu       ; DOWN while camped -> CAMP & TRAIL LOG (with OPTIONS!)
+        rts
+.mk_cmp FAR SL_BASIN, MakeCamp
         lda #2                  ; "CAMPED  DAWN"
         sta rd_msg
         lda #100
@@ -362,6 +355,7 @@ CompletePendingMove
         beq .m_ref
         cmp #2
         beq .m_col
+        FAR SL_STORY, StoryCheckSaltReach
         jmp .m_hud
 .m_ref  lda #1                  ; "CANTEEN FULL"
         sta rd_msg
@@ -611,7 +605,9 @@ RBio3      .byte "PINE   "
 ProjectLandmarks0
         lda #0
         sta rd_lm_slots+0
+        sta rd_lm_slots+2
         sta rd_lm_slots+3
+        sta rd_lm_slots+5
         lda #$FF
         sta rd_lm_slots+1
         sta rd_lm_slots+4

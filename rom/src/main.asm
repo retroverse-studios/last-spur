@@ -11,7 +11,7 @@
 
         processor 6502
 
-SLICES          = 16            ; 32K 3E (grows to 128 slices / 256K)
+SLICES          = 32            ; 64K 3E (grows up to 128 slices / 256K)
 SL_TITLE        = 0             ; Room 0: 192-line Western Title + room table
 SL_OPTS         = 1             ; Room 1: 96x80 Warm-Parchment Options & Seed
 SL_MAP          = 2             ; Room 2: 96x80 Warm-Parchment Territory Map
@@ -25,6 +25,15 @@ SL_STREET_LOGIC = 9             ; Town Street logic, 48px banner & M3 Economy en
 SL_BLDG         = 10            ; Room 5: 96x80 Building Interiors logic (Saloon/Depot/Sheriff/Livery)
 SL_BLDG_TXT     = 11            ; 96x80 Building Interiors text & menu renderer
 SL_WIRE         = 12            ; M4: Wire circuit BFS, cut/mend, lineman repairs & WitnessRiders
+SL_SHOW         = 13            ; Room 6: 192-line High Noon Showdown kernel + poses/palettes
+SL_SHOW_LOGIC   = 14            ; M5: Showdown state machine, TIA audio & RPG outcomes
+SL_CARD         = 15            ; Room 7: 96x80 People, Faction, Outlaw Camp & Trail Cards
+SL_CARD_TXT     = 16            ; M5: Card deck prose, choices & 96x80 renderer
+SL_STORY        = 17            ; Room 8: 96x80 Illustrated Cut Scene Theater & Story Spine
+SL_ART0         = 18            ; M6: Cut-scene illustrations 0, 1, 2 (WP1..WP3)
+SL_ART1         = 19            ; M6: Cut-scene illustrations 3, 4, 5 (WP4..WP6)
+SL_ART2         = 20            ; M6: Cut-scene illustrations 6, 7, 8 (WP7, WP8, Ending A)
+SL_ART3         = 21            ; M6: Cut-scene illustration 9 (Ending B) + Story Text Deck
 ROOMTAB_SLICE   = SL_TITLE
 
         include "ls_defs.inc"
@@ -35,6 +44,9 @@ ROOM_MAP        = 2
 ROOM_RIDE       = 3
 ROOM_STREET     = 4
 ROOM_BLDG       = 5
+ROOM_SHOW       = 6
+ROOM_CARD       = 7
+ROOM_STORY      = 8
 
 ; ------------------------------------------------------------------ Persistent Game ZP ($97..$AB = 21 bytes)
         org GAMEZP
@@ -227,6 +239,74 @@ BG_END
             ERR
         ENDIF
 
+; --- Room 6: Full-Colour 192-Line High Noon Showdown local ZP (uses ban_buf!) ---
+        org COLOR_LOCAL_ZP
+sh_state     ds 1               ; 0=READY, 1=WAIT, 2=TWITCH, 3=RESULT
+sh_diff      ds 1               ; 0=Drifter, 1=Gunhand, 2=Deadeye
+sh_type      ds 1               ; 0=Contract, 1=Trail, 2=Bounty
+sh_ret       ds 1               ; Room to return to on win
+sh_rng       ds 1               ; 8-bit Galois LFSR (never 0)
+sh_wait      ds 1               ; standoff wait countdown
+sh_bluff_at  ds 1               ; false-twitch trigger threshold
+sh_bluff_cnt ds 1               ; false-twitch pose countdown
+sh_react     ds 1               ; frames elapsed since real twitch
+sh_res_tmr   ds 1               ; result settle timer
+sh_out       ds 1               ; 0=clean, 1=lightning, 2=shot_first, 3=too_slow
+sh_sfx       ds 1               ; gunshot SFX/flash timer
+sh_bulx      ds 1               ; bullet / holster glint M0 X
+sh_buldir    ds 1               ; 0=none, 1=L->R, 2=R->L
+sh_hb        ds 1               ; heartbeat cadence timer
+sh_tumb      ds 1               ; rolling horizon tumbleweed X
+sh_p0p       ds 1               ; player pose (0..4)
+sh_p1p       ds 1               ; opponent pose (0..4)
+sh_flash     ds 1               ; sky glare flash ($00/$0E)
+sh_bcol      ds 1               ; 48px banner text colour
+sh_bdirty    ds 1               ; 1=rebuild ban_buf
+sh_p0g       ds 2               ; player gfx ptr
+sh_p1g       ds 2               ; opponent gfx ptr
+sh_p0c       ds 2               ; player col ptr
+sh_p1c       ds 2               ; opponent col ptr
+sh_g0        ds 1               ; kernel row scratch
+sh_g1        ds 1
+sh_c0        ds 1
+sh_c1        ds 1
+SH_END
+        IF SH_END > $EF
+            ECHO "Show ZP overflow:", SH_END
+            ERR
+        ENDIF
+
+; --- Room 7: 96x80 Warm-Parchment People/Faction/Trail Card local ZP ---
+        org HIRES_LOCAL_ZP
+cd_id        ds 1               ; active card id (0..6)
+cd_sel       ds 1               ; selected choice (0..cd_max-1)
+cd_max       ds 1               ; number of choices (2..3)
+cd_step      ds 1               ; incremental draw half-line (0..17)
+cd_msg       ds 1               ; outcome message id (0..11)
+cd_par       ds 1               ; extra card parameter (landmark/town id)
+cd_ret       ds 1               ; room to return to
+cd_done      ds 1               ; 1=resolved, press Fire to continue
+CD_END
+        IF CD_END > $EF
+            ECHO "Card ZP overflow:", CD_END
+            ERR
+        ENDIF
+
+; --- Room 8: 96x80 Illustrated Cut Scene Theater local ZP ---
+        org HIRES_LOCAL_ZP
+sc_id        ds 1               ; active cut scene id (0..9)
+sc_ret       ds 1               ; room to return to
+sc_row       ds 1               ; current art blit row (0..48)
+sc_tstep     ds 1               ; text half-line step (0..8)
+sc_sel       ds 1               ; WP8 choice (0=SPLICE WIRE, 1=PULL POLES)
+sc_anim      ds 1               ; living detail / TIA Morse click decay
+sc_cnt       ds 1               ; per-frame row blit counter
+SC_END
+        IF SC_END > $EF
+            ECHO "Story ZP overflow:", SC_END
+            ERR
+        ENDIF
+
 ; ================================================================== ROM SLICES
         seg code
 
@@ -340,5 +420,95 @@ BG_END
             ERR
         ENDIF
 
-; --- Fixed Slice (Slice 15, $F800-$FFFF) ---
+; --- Slice 13: Room 6 — 192-Line High Noon Showdown Kernel + Poses/Palettes ---
+        org SL_SHOW * $800
+        rorg $F000
+        include "show_tables.inc"
+        include "show_kern.inc"
+        ECHO "SL_SHOW free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_SHOW overflow!"
+            ERR
+        ENDIF
+
+; --- Slice 14: M5 Showdown State Machine, TIA Audio & RPG Outcomes ---
+        org SL_SHOW_LOGIC * $800
+        rorg $F000
+        include "show_logic.inc"
+        ECHO "SL_SHOW_LOGIC free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_SHOW_LOGIC overflow!"
+            ERR
+        ENDIF
+
+; --- Slice 15: Room 7 — 96x80 People, Faction, Outlaw Camp & Trail Cards ---
+        org SL_CARD * $800
+        rorg $F000
+        include "card.inc"
+        ECHO "SL_CARD free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_CARD overflow!"
+            ERR
+        ENDIF
+
+; --- Slice 16: M5 Card Deck Prose, Choices & 96x80 Renderer ---
+        org SL_CARD_TXT * $800
+        rorg $F000
+        include "card_txt.inc"
+        ECHO "SL_CARD_TXT free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_CARD_TXT overflow!"
+            ERR
+        ENDIF
+
+; --- Slice 17: Room 8 — 96x80 Illustrated Cut Scene Theater & Story Spine ---
+        org SL_STORY * $800
+        rorg $F000
+        include "story.inc"
+        ECHO "SL_STORY free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_STORY overflow!"
+            ERR
+        ENDIF
+
+; --- Slices 18..20: Bespoke 96x48 Western Cut-Scene Artworks (Scenes 0..8) ---
+        org SL_ART0 * $800
+        rorg $F000
+        include "art0_tables.inc"
+        ECHO "SL_ART0 free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_ART0 overflow!"
+            ERR
+        ENDIF
+
+        org SL_ART1 * $800
+        rorg $F000
+        include "art1_tables.inc"
+        ECHO "SL_ART1 free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_ART1 overflow!"
+            ERR
+        ENDIF
+
+        org SL_ART2 * $800
+        rorg $F000
+        include "art2_tables.inc"
+        ECHO "SL_ART2 free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_ART2 overflow!"
+            ERR
+        ENDIF
+
+; --- Slice 21: Cut-Scene Artwork 9 (Ending B) + Story Text Deck & Ending Tally ---
+        org SL_ART3 * $800
+        rorg $F000
+        include "art3_tables.inc"
+        include "story_txt.inc"
+        ECHO "SL_ART3 free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_ART3 overflow!"
+            ERR
+        ENDIF
+
+; --- Fixed Slice (Slice 31, $F800-$FFFF) ---
         include "ls_fixed.inc"

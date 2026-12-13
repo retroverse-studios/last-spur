@@ -209,8 +209,32 @@ TxtDrawBldg
 
 .chk7   cmp #7
         bne .chk8
-        ; --- Row 7: Status feedback line (bg_msg 0..13, hosted in SL_TEXT!) ---
-        pla                     ; discard pushed ST_ROW (TxtDrawBldgMsg flushes ST_ROW!)
+        ; --- Row 7: Status feedback line (bg_msg 0..13), OR Saloon Rank/XP when bg_msg==0! ---
+        lda bg_msg
+        bne .has_m
+        lda bg_bldg
+        bne .has_m
+        ; Saloon default Row 7: "RANK: <NAME>  XP:XXX"
+        PSTR StrRank
+        ldy #ST_RANK
+        jsr StReadByte
+        tax
+        lda RankLo,x
+        ldy RankHi,x
+        sty mw+1
+        sta mw
+        jsr BtStr
+        lda #16
+        jsr BtTab
+        PSTR StrXP
+        ldy #ST_XP
+        jsr StReadByte
+        sta r0
+        lda #0
+        sta r1
+        jsr BtDec3
+        jmp BtFlDone
+.has_m  pla                     ; discard pushed ST_ROW (TxtDrawBldgMsg flushes ST_ROW!)
         lda bg_msg
         FAR_A SL_TEXT, TxtDrawBldgMsg
         rts
@@ -304,32 +328,10 @@ TxtDrawBldg
         PSTR_FL StrCut
 .wr_lv  PSTR_FL StrLive
 
-; ---- Building 0: SALOON ----
+; ---- Building 0: SALOON (5 items: Delivery, Rest, Heist, Talk <L/R>, Leave) ----
 .draw_saloon
         lda bg_tmp+1
-        cmp #4
-        bcc .sal_m
-        ; Row 6: "RANK: <NAME>  XP:XXX"
-        PSTR StrRank
-        ldy #ST_RANK
-        jsr StReadByte
-        tax
-        lda RankLo,x
-        ldy RankHi,x
-        sty mw+1
-        sta mw
-        jsr BtStr
-        lda #16
-        jsr BtTab
-        PSTR StrXP
-        ldy #ST_XP
-        jsr StReadByte
-        sta r0
-        lda #0
-        sta r1
-        jsr BtDec3
-        jmp BtFlDone
-.sal_m  jsr BtCursor
+        jsr BtCursor
         lda bg_tmp+1
         bne .sal_1
         jsr BtDrawDelivLine
@@ -340,29 +342,24 @@ TxtDrawBldg
 .sal_2  cmp #2
         bne .sal_3
         PSTR_FL StrRaid
-.sal_3  PSTR_FL StrLeave
+.sal_3  cmp #3
+        bne .sal_4
+        ldx bg_tmp
+        cpx #3
+        bcc .tk_ok
+        ldx #0
+.tk_ok  lda TalkLo,x
+        ldy TalkHi,x
+        sty mw+1
+        sta mw
+        jsr BtStr
+        jmp BtFlDone
+.sal_4  PSTR_FL StrLeave
 
-; ---- Building 1: TELEGRAPH DEPOT ----
+; ---- Building 1: TELEGRAPH DEPOT (5 items: Rail, Delivery, Wire Spurs, Story, Leave) ----
 .draw_depot
         lda bg_tmp+1
-        cmp #4
-        bcc .dep_m
-        ; Row 6: "WIRE: X/8 SPANS LIVE"
-        PSTR StrWire
-        lda intact
-        ldx #0
-        ldy #8
-.wc     lsr
-        bcc .wn
-        inx
-.wn     dey
-        bne .wc
-        txa
-        clc
-        adc #'0
-        jsr BtCh
-        PSTR_FL StrSpans
-.dep_m  jsr BtCursor
+        jsr BtCursor
         lda bg_tmp+1
         bne .dep_1
         ldx bg_town
@@ -378,7 +375,10 @@ TxtDrawBldg
 .dep_2  cmp #2
         bne .dep_3
         PSTR_FL StrWireMenu
-.dep_3  PSTR_FL StrLeave
+.dep_3  cmp #3
+        bne .dep_4
+        PSTR_FL StrStoryDep
+.dep_4  PSTR_FL StrLeave
 
 ; ---- Building 2: SHERIFF ----
 .draw_sheriff
@@ -635,8 +635,7 @@ StrNone     .byte "NONE",0
 StrOwned    .byte "OWNED",0
 StrRank     .byte "RANK: ",0
 StrXP       .byte "XP:",0
-StrWire     .byte "WIRE: ",0
-StrSpans    .byte "/8 SPANS LIVE",0
+StrStoryDep .byte "GHOST DISPATCH (STORY)",0
 StrTwnH     .byte "TWN:",0
 StrWireH    .byte " WIRE:",0
 StrRep      .byte "REP I:",0
@@ -647,3 +646,8 @@ StrWireMenu .byte "WIRE SPURS (CUT/MEND)",0
 StrTo       .byte "TO ",0
 StrLive     .byte "LIVE",0
 StrCut      .byte "CUT",0
+TalkLo      .byte <Tk0,<Tk1,<Tk2
+TalkHi      .byte >Tk0,>Tk1,>Tk2
+Tk0         .byte "TALK: MARSHAL <L/R>",0
+Tk1         .byte "TALK: RUMOR   <L/R>",0
+Tk2         .byte "TALK: OUTLAW  <L/R>",0

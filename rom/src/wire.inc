@@ -589,21 +589,177 @@ WireRailCheck
         jsr WirePayTownFine
         cmp #7                  ; paid $30 deputy fine?
         beq .clean
-        ; Couldn't afford $30 fine -> jail/doctor loss ($25, +1 day, dawn!)
-        lda #DOCTOR_LOSS
-        ldx #0
-        FAR_A SL_BASIN, BasinSubCash
-        bcs .j_ok
-        lda #0
+        ; Couldn't afford $30 fine -> live Bounty Showdown on the platform!
+        lda #1                  ; Gunhand diff
+        ldy #ST_DUEL_DIFF
+        jsr StWriteByte
+        lda #2                  ; Bounty fight (no purse)
+        ldy #ST_DUEL_TYPE
+        jsr StWriteByte
+        lda #ROOM_STREET
+        ldy #ST_DUEL_RET
+        jsr StWriteByte
+        lda #ROOM_SHOW          ; caller switches to Showdown after LFSR seek!
+        rts
+.clean  lda #ROOM_STREET
+        rts
+
+; ------------------------------------------------------------------ WireCoolBounty
+; Exact match to model/game.py:cool_bounty (at Outlaw Camp, -$45 cash):
+;   heat_wire = max(0, hw - 2), heat_range = max(0, hr - 2),
+;   ST_TOWN_HEAT[t] = min(ST_TOWN_HEAT[t], heat_wire) for all 7 towns!
+; Out: A = 8 (BOUNTY COOLED!) or 9 (NEED $45 CASH!)
+        SUBROUTINE
+WireCoolBounty
+        ldy #ST_CASH_LO
+        jsr StReadByte
+        sec
+        sbc #COOL_COST
+        sta r0
+        ldy #ST_CASH_HI
+        jsr StReadByte
+        sbc #0
+        bcs .paid
+        lda #9                  ; NEED $45 CASH!
+        rts
+.paid   ldy #ST_CASH_HI
+        jsr StWriteByte
+        lda r0
         ldy #ST_CASH_LO
         jsr StWriteByte
-        ldy #ST_CASH_HI
-        jsr StWriteByte
-.j_ok   inc day
+        ; Drop heat_wire by 2 (min 0) & heat_range by 2 (min 0)
+        ldy #ST_HEAT
+        jsr StReadByte
+        sta mb
+        and #$0F
+        sec
+        sbc #2
+        bcs .hw_ok
         lda #0
-        sta tick
-        jmp WireCheckRepairs
-.clean  rts
+.hw_ok  sta r0                  ; new heat_wire
+        lda mb
+        lsr
+        lsr
+        lsr
+        lsr
+        sec
+        sbc #2
+        bcs .hr_ok
+        lda #0
+.hr_ok  asl
+        asl
+        asl
+        asl
+        ora r0
+        ldy #ST_HEAT
+        jsr StWriteByte
+        ; Cap all 7 towns' known wire heat to <= new heat_wire!
+        ldx #LM_TOWNS-1
+.tlp    txa
+        clc
+        adc #ST_TOWN_HEAT
+        tay
+        jsr StReadByte
+        cmp r0
+        bcc .tnx
+        beq .tnx
+        lda r0
+        jsr StWriteByte
+.tnx    dex
+        bpl .tlp
+        lda #8                  ; BOUNTY COOLED! (-$45)
+        rts
+
+; ------------------------------------------------------------------ WireOpenRangeFire
+; Called when player presses Fire on Horizon Ride at sec_lm >= 7!
+; Out: A = 1 if Room 7 Card launched (Outlaw Camp or Open Range Site), 0 if should camp.
+        SUBROUTINE
+WireOpenRangeFire
+        lda sec_lm
+        cmp #20                 ; Dead Line (20..23) or empty ($FF) -> camp normally
+        bcs .no_card
+        ; Check if sec_lm is one of the 5 Outlaw Camps (7, 9, 10, 16, 18)
+        ldx #4
+.oc_lp  cmp WrOutlawIds,x
+        beq .is_camp
+        dex
+        bpl .oc_lp
+        lda #6                  ; CARD_LANDMARK
+        bne .launch
+.is_camp
+        lda #5                  ; CARD_CAMP (Outlaw Camp: Cool Bounty $45 / Duel / Camp)
+.launch ldy #ST_CARD_ID
+        jsr StWriteByte
+        lda #ROOM_RIDE
+        ldy #ST_CARD_RET
+        jsr StWriteByte
+        lda sec_lm
+        ldy #ST_CARD_PAR
+        jsr StWriteByte
+        lda #ROOM_CARD
+        sta nextroom
+        lda #1
+        rts
+.no_card
+        lda #0
+        rts
+
+WrOutlawIds .byte 7, 9, 10, 16, 18
+
+; ------------------------------------------------------------------ WireCheckAmbush
+; Called on Horizon Ride after StepTravel finishes cleanly!
+; Triggers Trail Ambush (Card 3) or Bounty Hunter (Card 4) on Open Range sectors.
+        SUBROUTINE
+WireCheckAmbush
+        lda py
+        cmp #SALT_REACH_ROWS    ; no ambushes inside northern Salt Reach (rows 0..3)
+        bcc .none
+        lda sec_lm
+        cmp #LM_TOWNS           ; no ambushes inside Iron Line towns (0..6)
+        bcc .none
+        ; Bounty Hunter check when heat_range >= 2!
+        ldy #ST_HEAT
+        jsr StReadByte
+        lsr
+        lsr
+        lsr
+        lsr
+        cmp #2
+        bcc .chk_trl
+        lda px
+        eor py
+        eor day
+        and #$03
+        bne .chk_trl
+        lda #4                  ; CARD_HUNTER
+        bne .trig
+.chk_trl
+        ; Open Range Trail Ambush: encounter == 3 (sec_attr & $C0 == $C0) off H-* corridor
+        lda sec_attr
+        and #$C0
+        cmp #$C0
+        bne .none
+        lda px
+        cmp #7                  ; keep Redwater -> Pole Ten spine clear on clean runs
+        beq .none
+        lda px
+        eor py
+        eor day
+        eor seed
+        and #$03
+        bne .none
+        lda #3                  ; CARD_AMBUSH
+.trig   ldy #ST_CARD_ID
+        jsr StWriteByte
+        lda #ROOM_RIDE
+        ldy #ST_CARD_RET
+        jsr StWriteByte
+        lda #0
+        ldy #ST_CARD_PAR
+        jsr StWriteByte
+        lda #ROOM_CARD
+        sta nextroom
+.none   rts
 
 ; ------------------------------------------------------------------ WireTownSpanCount
 ; In: A = town_id (0..6). Out: A = number of telegraph spans touching town (1..4).

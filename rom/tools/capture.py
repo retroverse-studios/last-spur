@@ -393,7 +393,60 @@ def main():
     lab.frames(18)
     tia.capture_frame(lab).save(os.path.join(BUILD, "shot_street_deadwire.png"))
 
-    print("Captured 13 M2+M3+M4 screenshots in build/ (bad_frames:", len(lab.bad_frames), ")")
+    # 14. M5: Saloon Talk -> Marshal Contract Card (Room 7) -> High Noon Showdown (Room 6)!
+    lab.press(fire=True)           # remount
+    lab.frames(6)
+    walk_to(18)                    # Saloon doorway
+    lab.press(fire=True)
+    lab.frames(8)
+    lab.press("U")                 # enter Saloon
+    lab.frames(46)
+    for _ in range(3):
+        lab.press("D")
+        lab.frames(8)              # item 3 = TALK: MARSHAL <L/R>
+    lab.press(fire=True)           # open Room 7 Marshal Contract card!
+    lab.frames(48)
+    tia.capture_frame(lab).save(os.path.join(BUILD, "shot_card_marshal.png"))
+
+    # 15. M5: Launch Room 6 Showdown -> capture real twitch tell (gleaming eyes + steel glint)!
+    lab.press(fire=True)           # DRAW IRON! (GUNHAND) -> Room 6!
+    lab.frames(12)
+    lab.press(fire=True)           # start standoff
+    for _ in range(280):
+        lab.frame()
+        if lab.z("sh_state") == 2:
+            break
+    lab.frames(3)                  # mid-glint on opponent's real twitch!
+    tia.capture_frame(lab).save(os.path.join(BUILD, "shot_show_twitch.png"))
+
+    # 16. M5: Lightning Draw -> capture victorious gunslinger + LIGHTNING! mint-gold banner!
+    lab.press(fire=True)           # LIGHTNING draw!
+    lab.frames(10)
+    tia.capture_frame(lab).save(os.path.join(BUILD, "shot_show_win.png"))
+
+    # 17-21. M6: Illustrated Cut Scenes (WP1 Depot, WP2 Pole Ten, WP8 Valley Choice, Ending A & Ending B)!
+    def cap_scene(scene_id, fname, sel_pull=False):
+        lab.m.e3ram[1][0x61] = scene_id     # ST_SCENE_ID
+        lab.m.e3ram[1][0x62] = 3            # ST_SCENE_RET = ROOM_RIDE
+        lab.m.ram[lab.sym["nextroom"] - 0x80] = 8
+        lab.frames(14)                      # wait past RAM_PIC clear + StoryInit!
+        for _ in range(90):
+            lab.frame()
+            if lab.z("room") == 8 and lab.z("sc_row") == 48 and lab.z("sc_tstep") == 8:
+                break
+        if sel_pull:
+            lab.press("R")
+            lab.frames(14)
+        lab.frames(4)
+        tia.capture_frame(lab).save(os.path.join(BUILD, fname))
+
+    cap_scene(0, "shot_story_wp1.png")
+    cap_scene(1, "shot_story_wp2.png")
+    cap_scene(7, "shot_story_wp8.png")
+    cap_scene(8, "shot_story_end_splice.png")
+    cap_scene(9, "shot_story_end_pull.png")
+
+    print("Captured 21 M2..M6 screenshots in build/ (bad_frames:", len(lab.bad_frames), ")")
 
 
 if __name__ == "__main__":

@@ -203,7 +203,9 @@ def main():
     results.append((lab.z("day") == prev_day + 1 and lab.z("tick") == 0 and "RESTED" in rtxt(lab, 64),
                     f"Rest until Dawn advances Day {prev_day}->{lab.z('day')} ({rtxt(lab, 64)!r})"))
 
-    # Leave Saloon via menu item 3 ("BACK TO STREET")
+    # Leave Saloon via menu item 4 ("BACK TO STREET")
+    lab.press("D")
+    lab.frames(12)
     lab.press("D")
     lab.frames(12)
     lab.press("D")
@@ -274,6 +276,17 @@ def main():
                     f"TakeRail Redwater->East Spur matches model bit-for-bit "
                     f"(pos=({lab.z('px')},{lab.z('py')}) vs {mg2.pos}, ${read_cash(lab)}/${mg2.cash}, "
                     f"T{lab.z('tick')}/{mg2.tick}, ban={es_ban!r})"))
+
+    # Confirm Room 5 Building Interior ALSO renders cleanly in 30Hz FLICKER mode!
+    walk_to_x(lab, 52)             # ride right to East Spur Depot doorway
+    lab.press(fire=True)           # dismount & hitch
+    lab.frames(8)
+    lab.m.ram[lab.sym["flicker"] - 0x80] = 1
+    lab.press("U")                 # enter East Spur Depot in 30Hz FLICKER mode!
+    lab.frames(46)
+    flk_hdr = rtxt(lab, 4)
+    results.append((lab.z("room") == 5 and lab.z("flicker") == 1 and "EAST SPUR DEPOT" in flk_hdr,
+                    f"Room 5 Building Interior renders in 30Hz FLICKER mode ({flk_hdr!r})"))
 
     # ------------------------------------------------------------------ 5. Hardware Checks (262 lines, bounds, stack!)
     lab.finish(results)
