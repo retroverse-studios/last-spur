@@ -23,7 +23,7 @@ RideInit
         lda #>RideInitImpl
         sta fvec+1
         ldy #SL_RIDE_LOGIC
-        jmp FarCall
+        jmp FarJump
 
         SUBROUTINE
 RideWork
@@ -32,7 +32,7 @@ RideWork
         ldy #>RideWorkImpl
         sty fvec+1
         ldy #SL_RIDE_LOGIC
-        jmp FarCall
+        jmp FarJump
 
 ; ================================================================== RideKern (192 WSYNCs)
         SUBROUTINE

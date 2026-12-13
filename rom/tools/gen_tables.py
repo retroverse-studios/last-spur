@@ -160,6 +160,8 @@ def write_basin_tables(path):
         f"DOCTOR_LOSS     = {G.DOCTOR_LOSS}",
         f"RAIL_FARE       = {G.RAIL_FARE}",
         f"BOUNTY_FINE     = {G.BOUNTY_FINE}",
+        f"COOL_COST       = {G.COOL_COST}",
+        f"LINEMAN_DAYS    = 5",
         f"CASH_MAX_LO     = {G.CASH_MAX & 0xFF}",
         f"CASH_MAX_HI     = {(G.CASH_MAX >> 8) & 0xFF}",
         f"START_X         = {B.BY_NAME['Redwater'].pos[0]}",
@@ -319,6 +321,17 @@ def write_basin_tables(path):
     for lm in B.TOWNS:
         s = SHORT_NAMES[lm.id]
         lines.append(f'BtFull{lm.id} .byte "{s}",0')
+    lines.append("        ENDM")
+
+    # Macro for SL_WIRE (telegraph spans & town coordinates for BFS + WitnessRiders)
+    lines += ["", "; Macro to emit Telegraph Span & Town tables in SL_WIRE"]
+    lines.append("        MAC EMIT_WIRE_DATA")
+    lines.append("WrSpanA .byte " + ",".join(str(a) for (a, b, _) in B.TELEGRAPH_SPANS))
+    lines.append("WrSpanB .byte " + ",".join(str(b) for (a, b, _) in B.TELEGRAPH_SPANS))
+    lines.append("WrEdgeMask .byte " + ",".join(f"${(1 << a) | (1 << b):02X}" for (a, b, _) in B.TELEGRAPH_SPANS))
+    lines.append("WrTownX .byte " + ",".join(str(t.pos[0]) for t in B.TOWNS))
+    lines.append("WrTownY .byte " + ",".join(str(t.pos[1]) for t in B.TOWNS))
+    lines.append("WrBit   .byte $01,$02,$04,$08,$10,$20,$40,$80")
     lines.append("        ENDM")
 
     with open(path, "w") as f:

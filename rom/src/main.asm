@@ -24,6 +24,7 @@ SL_STREET       = 8             ; Room 4: 192-line Town Street kernel + facades 
 SL_STREET_LOGIC = 9             ; Town Street logic, 48px banner & M3 Economy engine
 SL_BLDG         = 10            ; Room 5: 96x80 Building Interiors logic (Saloon/Depot/Sheriff/Livery)
 SL_BLDG_TXT     = 11            ; 96x80 Building Interiors text & menu renderer
+SL_WIRE         = 12            ; M4: Wire circuit BFS, cut/mend, lineman repairs & WitnessRiders
 ROOMTAB_SLICE   = SL_TITLE
 
         include "ls_defs.inc"
@@ -326,6 +327,16 @@ BG_END
         ECHO "SL_BLDG_TXT free:", [$F800 - *]d, "bytes"
         IF * > $F800
             ECHO "SL_BLDG_TXT overflow!"
+            ERR
+        ENDIF
+
+; --- Slice 12: M4 Wire Circuits, Cut/Mend, Lineman Repairs & Witness Riders ---
+        org SL_WIRE * $800
+        rorg $F000
+        include "wire.inc"
+        ECHO "SL_WIRE free:", [$F800 - *]d, "bytes"
+        IF * > $F800
+            ECHO "SL_WIRE overflow!"
             ERR
         ENDIF
 

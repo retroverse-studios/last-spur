@@ -15,7 +15,7 @@ StreetInit
         lda #>StreetInitImpl
         sta fvec+1
         ldy #SL_STREET_LOGIC
-        jmp FarCall
+        jmp FarJump
 
         SUBROUTINE
 StreetWork
@@ -24,7 +24,7 @@ StreetWork
         ldy #>StreetWorkImpl
         sty fvec+1
         ldy #SL_STREET_LOGIC
-        jmp FarCall
+        jmp FarJump
 
 ; ================================================================== StreetKern (192 WSYNCs)
         SUBROUTINE
@@ -108,21 +108,24 @@ StreetKern
         bne .s1_d
 
 .s2_start
-        ; Band 2 (8 lines: #16..#23): Copper telegraph wire spans sky on line 20!
+        ; Band 2 (8 lines: #16..#23): Copper telegraph wire spans sky on line 20 (if town has live wire!)
         lda StSkyBand2,x
         sta COLUBK
         sta WSYNC               ; #16
         sta WSYNC               ; #17
         sta WSYNC               ; #18
         sta WSYNC               ; #19
+        bit st_bdirty           ; bit 7 = town has >= 1 intact telegraph span!
+        bpl .no_wire
         lda #$FF
         sta PF0
         sta PF1
         sta PF2
+.no_wire
         lda #2
         sta ENAM0
         sta ENAM1
-        sta WSYNC               ; #20 (copper wire + poles begin!)
+        sta WSYNC               ; #20 (copper wire + poles!)
         lda #0
         sta PF0
         sta PF1

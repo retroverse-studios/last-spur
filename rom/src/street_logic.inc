@@ -39,8 +39,15 @@ StreetInitImpl
         sta st_nhrs
         lda #$FF
         sta st_bmode
-        lda #1
-        sta st_bdirty
+        ; Bit 0 = rebuild banner; bit 7 = overhead telegraph wire live for this town!
+        ldy #ST_TOWN_ID
+        jsr StReadByte
+        FAR_A SL_WIRE, WireTownHasLive
+        beq .no_w
+        lda #$81
+        bne .set_bd
+.no_w   lda #$01
+.set_bd sta st_bdirty
 
         jsr CheckStreetProx
         jmp StreetPrepPtrs
@@ -65,8 +72,9 @@ CalcStreetTod
 StreetWorkImpl
         cmp #0
         beq .part0
-        ; Overscan (part 1): rebuild 48px solid banner if dirty!
+        ; Overscan (part 1): rebuild 48px solid banner if bit 0 of st_bdirty is set!
         lda st_bdirty
+        and #$01
         beq .os_done
         TIME_LEFT 27
         bcc .os_done
@@ -425,7 +433,8 @@ CheckStreetProx
 .m_set  cmp st_bmode
         beq .same
         sta st_bmode
-        lda #1
+        lda st_bdirty
+        ora #$01
         sta st_bdirty
 .same   rts
 
@@ -436,7 +445,8 @@ ST_BSTR = ban_buf + 18
 
         SUBROUTINE
 BuildStreetBan
-        lda #0
+        lda st_bdirty
+        and #$FE
         sta st_bdirty
         lda #' 
         ldx #11
@@ -672,6 +682,7 @@ EconRestTown
         lda #0
         sta tick
         inc day
+        FAR SL_WIRE, WireCheckRepairs
         lda gflags
         and #$7F                ; wake refreshed (not at campfire)
         sta gflags
@@ -743,7 +754,7 @@ EconTakeRail
         tax
         lda TwCantCap,x
         sta water
-        ; Chart destination sector
+        ; Chart destination sector (WireRailCheck runs in SL_BLDG on next VBLANK!)
         lda py
         asl
         asl
@@ -846,26 +857,47 @@ EconDelivery
         lda #5                  ; JOB TAKEN!
         rts
 
-; EconPayFine: pay BOUNTY_FINE ($30) at Sheriff's Office if wanted on wire!
+; EconPayFine: pay BOUNTY_FINE ($30) at Sheriff's Office if wanted at this town!
         SUBROUTINE
 EconPayFine
-        ldy #ST_HEAT
+        ldy #ST_TOWN_ID
         jsr StReadByte
+        FAR_A SL_WIRE, WirePayTownFine
+        rts
+
+; EconOutlawRaid: commit an outlaw heist from the Saloon (+$45, +12 XP, rep_range+1,
+; and triggers WireReportCrime(1) -> spreads ONLY over intact telegraph circuit!)
+        SUBROUTINE
+EconOutlawRaid
+        lda #45
+        FAR_A SL_BASIN, BasinAddCash
+        lda #12
+        FAR_A SL_BASIN, BasinAddXP
+        ; rep_range = min(3, rep_range + 1)
+        ldy #ST_REP
+        jsr StReadByte
+        sta r0
+        lsr
+        lsr
+        lsr
+        lsr
+        cmp #3
+        bcs .rr_ok
+        clc
+        adc #1
+.rr_ok  asl
+        asl
+        asl
+        asl
+        sta r1
+        lda r0
         and #$0F
-        bne .wanted
-        lda #3                  ; clean record!
-        rts
-.wanted lda #BOUNTY_FINE
-        ldx #0
-        FAR_A SL_BASIN, BasinSubCash
-        bcs .paid
-        lda #2                  ; NO CASH
-        rts
-.paid   ldy #ST_HEAT
-        jsr StReadByte
-        sec
-        sbc #1
-        ldy #ST_HEAT
+        ora r1
+        ldy #ST_REP
         jsr StWriteByte
-        lda #7                  ; PAID FINE!
+        ; Report crime town id into sec_lm; SL_BLDG calls SL_WIRE:WireReportCrime (max 1 FAR deep!)
+        ldy #ST_TOWN_ID
+        jsr StReadByte
+        sta sec_lm
+        lda #13                 ; "RAID +$45! WIRE HOT!"
         rts

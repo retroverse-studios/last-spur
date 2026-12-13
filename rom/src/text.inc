@@ -348,3 +348,33 @@ StrNewGame   .byte "NEW GAME",0
 StrBack      .byte "BACK TO TITLE",0
 StrOpCtl1    .byte "RIDE:UP CAMP:DN  MAP:SEL",0
 StrOpCtl2    .byte "FIRE:OK L/R:CHG  SW:DISP",0
+
+; ------------------------------------------------------------------ Bldg Status Messages (M3/M4)
+; TxtDrawBldgMsg: A = msg id (0..13), g_tstart = 0 or 12. Formats & flushes row ST_ROW!
+        SUBROUTINE
+TxtDrawBldgMsg
+        tax
+        lda BMsgLo,x
+        sta mw
+        lda BMsgHi,x
+        sta mw+1
+        jsr TxtStr
+        lda #ST_ROW
+        jmp TxtFlush
+
+BMsgLo  .byte <BM0,<BM1,<BM2,<BM3,<BM4,<BM5,<BM6,<BM7,<BM8,<BM9,<BM10,<BM11,<BM12,<BM13
+BMsgHi  .byte >BM0,>BM1,>BM2,>BM3,>BM4,>BM5,>BM6,>BM7,>BM8,>BM9,>BM10,>BM11,>BM12,>BM13
+BM0     .byte " ",0
+BM1     .byte "BOUGHT!",0
+BM2     .byte "NOT ENOUGH CASH!",0
+BM3     .byte "UNAVAILABLE / OWNED",0
+BM4     .byte "RESTED UNTIL DAWN!",0
+BM5     .byte "JOB TAKEN! CHECK MAP",0
+BM6     .byte "JOB PAID! +16 XP",0
+BM7     .byte "BOUNTY FINE PAID!",0
+BM8     .byte "NEED RANK 2 (GUN)!",0
+BM9     .byte "WIRE CUT! (5D REPAIR)",0
+BM10    .byte "NEED WIRE CUTTERS!",0
+BM11    .byte "WIRE MENDED! +$25",0
+BM12    .byte "NEED SPLICER KIT!",0
+BM13    .byte "HEIST +$45! WIRE HOT!",0

@@ -757,6 +757,14 @@ FarCall sta fsave
         rts
 .j      jmp (fvec)
 
+; Tail-jump to another slice (0 stack bytes; callee returns to our caller)
+        SUBROUTINE
+FarJump sta fsave
+        sty curslice
+        sty $3F
+        lda fsave
+        jmp (fvec)
+
         SUBROUTINE
 SyncDisplay
         lda SWCHB

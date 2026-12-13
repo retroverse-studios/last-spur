@@ -23,20 +23,18 @@ OvlColB .byte $DA, $2C, $9C     ; TERRAIN: sage-tan,   WIRE: copper wire, WATER:
         SUBROUTINE
 UpdateMapGauges
         lda water
-        cmp #9
-        bcc .w_ok
-        lda #8
-.w_ok   tax
-        lda MpBarMask,x
+        jsr .clmp
         sta m_wat_pf
         lda stamina
         lsr
-        cmp #9
-        bcc .s_ok
-        lda #8
-.s_ok   tax
-        lda MpBarMask,x
+        jsr .clmp
         sta m_stm_pf
+        rts
+.clmp   cmp #9
+        bcc .ok
+        lda #8
+.ok     tax
+        lda MpBarMask,x
         rts
 
 MpBarMask .byte $00,$80,$C0,$E0,$F0,$F8,$FC,$FE,$FF
@@ -74,17 +72,15 @@ MapWorkImpl
         lda #36
         ldy #ST_STREET_X
         jsr StWriteByte
-        lda #0
-        sta m_flags
         lda #ROOM_STREET
-        sta nextroom
-        rts
+        bne .ret_set
 .ret_cmp
         FAR SL_BASIN, MakeCamp
-.ret_go lda #0
-        sta m_flags
-        lda #ROOM_RIDE
+.ret_go lda #ROOM_RIDE
+.ret_set
         sta nextroom
+        lda #0
+        sta m_flags
 .ret_w  rts
 
 .not_ret
@@ -276,6 +272,10 @@ TrailRideWork
         lda m_tr_tmr
         beq .tr_fin
         dec m_tr_tmr
+        cmp #9
+        bne .tr_wait_b
+        lda #1
+        FAR_A SL_WIRE, WireTickWitnesses
         rts
 .tr_fin lda m_flags
         and #$10                ; bit 4 = arrival/stop pause finished -> enter Horizon Ride!
@@ -381,19 +381,17 @@ MapBuildWork
         jmp .chk_ban
 .has_dec
         TIME_LEFT 28
-        bcs .dec_t
-        rts
-.dec_t  jsr CurSecIdx
+        bcc .mret
+        jsr CurSecIdx
         pha
         FAR_A SL_BASIN, GalSeekStep
         pla
-        bcs .dec_r
-        rts
-.dec_r  pha
+        bcc .mret
+        pha
         TIME_LEFT 14
         bcs .dec_go
         pla
-        rts
+.mret   rts
 .dec_go pla
         FAR_A SL_BASIN, DecodeSector
         lda m_flags
@@ -408,23 +406,19 @@ MapBuildWork
         ; On own square: if standing in a town, offer F:TOWN!
         lda sec_lm
         cmp #LM_TOWNS
-        bcs .same_ok
+        bcs .mret
         lda #$20
         bne .set_f
-.same_ok
-        rts
 .diff_pos
         jsr CurSecIdx
         tax
         jsr StCharted
         bne .is_valid
         lda sec_lm
-        bpl .chk_kl
-        rts
-.chk_kl tax
+        bmi .mret
+        tax
         jsr StKnownLm
-        bne .is_valid
-        rts
+        beq .mret
 .is_valid
         lda stamina
         cmp #4
@@ -504,6 +498,33 @@ MapBuildWork
         iny
         cpy #12
         bne .dl
+        ; On WIRE overlay (ovl == 1), also plot active WitnessRiders as bright ivory pips!
+        lda ovl
+        cmp #1
+        bne .done
+        ldy #ST_WIT_CNT
+        jsr StReadByte
+        beq .done
+        sta r2
+        dec r2
+.wl     lda r2
+        clc
+        adc #ST_WIT_X
+        tay
+        jsr StReadByte
+        pha
+        lda r2
+        clc
+        adc #ST_WIT_Y
+        tay
+        jsr StReadByte
+        tay
+        pla
+        tax
+        lda #$80                ; Layer A bright ivory pip!
+        jsr MapPlotCell
+        dec r2
+        bpl .wl
         rts
 
         SUBROUTINE

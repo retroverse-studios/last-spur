@@ -39,6 +39,7 @@ $(ROM): $(SRC_FILES) $(GEN_FILES)
 test: $(ROM)
 	$(PYTHON) tests/test_m2.py
 	$(PYTHON) tests/test_m3.py
+	$(PYTHON) tests/test_m4.py
 
 capture: $(ROM)
 	$(PYTHON) tools/capture.py

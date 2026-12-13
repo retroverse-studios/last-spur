@@ -302,6 +302,7 @@ SecHasWater
         SUBROUTINE
 BasinNewGame
         jsr StClear
+BasinInitState
         jsr GalSeed
 
         lda #START_X
@@ -357,19 +358,56 @@ BasinNewGame
         rts
 
 ; ------------------------------------------------------------------ Travel & Camp
-; AdvanceTime: A = ticks to add. Handles day rollover (24 ticks/day).
+; AdvanceTime: A = ticks to add. Handles day rollover (24 ticks/day) + lineman repairs!
         SUBROUTINE
 AdvanceTime
         clc
         adc tick
+        ldx #0                  ; rolled_day flag
 .wrap   cmp #TICKS_PER_DAY
         bcc .ok
         sec
         sbc #TICKS_PER_DAY
         inc day
+        inx
         jmp .wrap
 .ok     sta tick
-        rts
+        cpx #0
+        beq .done
+        jsr BasinCheckRepairs
+.done   rts
+
+; BasinCheckRepairs: mends any cut span whose repair_due <= day (0 extra FAR stack!)
+        SUBROUTINE
+BasinCheckRepairs
+        lda intact
+        cmp #$FF
+        beq .done               ; all 8 spans already live!
+        ldx #SPAN_COUNT-1
+.lp     lda intact
+        and BitMask,x
+        bne .nx
+        txa
+        clc
+        adc #ST_REPAIR
+        tay
+        jsr StReadByte
+        beq .nx
+        cmp day
+        beq .fix
+        bcs .nx
+.fix    lda intact
+        ora BitMask,x
+        sta intact
+        txa
+        clc
+        adc #ST_REPAIR
+        tay
+        lda #0
+        jsr StWriteByte
+.nx     dex
+        bpl .lp
+.done   rts
 
 ; NearestTown: finds closest Iron Line town (0..6) to (px, py) by Manhattan dist.
 ; Returns X = town id (0..6).
@@ -567,6 +605,7 @@ StepTravel
         inc day
         lda #0
         sta tick
+        jsr BasinCheckRepairs
         lda gear
         and #3
         tax
@@ -636,10 +675,11 @@ MakeCamp
         tax
         lda HorseStam,x
         sta stamina
-        ; Advance cleanly to next dawn (tick 0, day + 1)
+        ; Advance cleanly to next dawn (tick 0, day + 1) & check lineman repairs!
         lda #0
         sta tick
         inc day
+        jsr BasinCheckRepairs
         ; Set at_camp flag
         lda gflags
         ora #$80

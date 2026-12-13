@@ -2,23 +2,23 @@
 
 The pure-6507 Atari 2600 **3E bankswitched cartridge** for *Last Spur*, built on a dual-mode 262-line NTSC 3E shell (`src/ls_fixed.inc`) that pairs full **192-line colour kernels** with `atari-lab-kit`'s proven **96×80 Scanlines / 30Hz Flicker** text & map engine in warm frontier parchment colours, verified against the M1 reference model (`../model/`).
 
-Currently at **Milestone M3: Towns & Camp** (32K 3E / 16 × 2K slices, growing up to 256K / 128 slices through M4–M6).
+Currently at **Milestone M4: The Wire & The Law** (32K 3E / 16 × 2K slices, growing up to 256K / 128 slices through M5–M6).
 
-## What is in M2 + M3
+## What is in M2 + M3 + M4
 
 - **Room 0 — Full-Colour 192-Line Western Title (`src/title_color.inc`):** Twilight-to-crimson sunset gradient, bold 40-column **`LAST SPUR`** marquee, solid 60fps 48-pixel **`CINDER BASIN`** subtitle, silhouetted telegraph poles, mesa & lone rider against the sunset, and solid 48-pixel **`> SET OUT`** / **`OPTIONS`** menus.
 - **Room 1 — 96×80 Warm Ivory-Gold Options & Seed (`src/options.inc`, `$1E`):** Editable 16-bit territory `SEED` (`1879` default), live **Display Option** (`SCANLINES` vs `FLICKER`, also synced live with the Left Difficulty console switch), `NEW GAME`, `BACK TO TITLE`, and controls legend.
 - **Room 2 — Full-Colour 192-Line Playfield Territory Map (`src/map_kern.inc`, `src/map_logic.inc`):** The full 16×16 Cinder Basin (`A-1`..`P-16`) rendered in a dedicated 192-line NTSC colour playfield kernel with four regional bands (bone-white **Salt Reach** rows 0–3 with rust boundary, terracotta **Badlands**, sandstone **Open Range**, deep-earth **Iron Line**), a blinking crimson/white **Player Marker** (`P0`), hollow white **Cursor Frame** (`P1`), live Cyan Water / Gold Stamina gauge bars, TWO solid 60fps 48-pixel banners (cursor coordinate/name + overlay & action prompt), **animated Trail Ride (quick travel)** on Fire when pointing at any known town or charted sector (with exact `model/game.py:trail_ride` low-water/stamina safety stop and live trail plotting), and 3 colour overlays cycled by **SELECT**:
   - `TERRAIN`: gleaming gold known landmarks + sage-tan charted trails & Dead Line
-  - `WIRE`: gleaming ivory towns + all 8 copper Bresenham telegraph spans (`8/8 OK`) + Dead Line
+  - `WIRE`: gleaming ivory towns + all 8 copper Bresenham telegraph spans (`8/8 OK`, updating live as spans are cut/mended) + active off-wire WitnessRider pips + Dead Line
   - `WATER`: gold town pips + vivid spring-cyan creeks, springs, and town wells
 - **Room 3 — Full-192-Line Horizon Ride (`src/ride_kern.inc`, `src/ride_logic.inc`):** Restores M0-1's full sweeping 7-band NTSC sky (56 lines), 2 real nearby Cinder Basin landmarks projected onto the horizon (Water Towers, Smoke Plumes, Mesas), 40-column asymmetrical panning ridge, wide biome-tinted scrolling desert, 18-row Horse & Rider or Night Campfire, a colour **Compass Needle + Cyan Water / Gold Stamina Gauge strip**, and ONE **solid 60fps 48-pixel gold status banner** (`H-13 REDWATR`, `H-9 POLE 10`, `CAMPED DAWN`, `CANTEEN FULL`). Press **Fire** while standing in any of the 7 Iron Line towns to ride into Town Street.
-- **Room 4 — Full-192-Line Colour Town Street (`src/street_kern.inc`, `src/street_logic.inc`):** Cycle-exact colour Western main street across all 7 Iron Line towns with live time-of-day skies (Noon, Sunset, starry Night + dusk/night-only winking Depot Morse lamp), four false-front buildings (Saloon, Telegraph Depot, Sheriff's Office, Livery), boardwalk & hitching rail, mounted/dismounted Horse & Rider sprites, lit doorway glow, and a solid 60fps 48-pixel dynamic status banner (`REDWATR $035`, `FIRE: HITCH`, `UP: LIVERY`, `FIRE: MOUNT`).
-- **Room 5 — 96×80 Warm Ivory-Gold Building Interiors (`src/bldg.inc`, `src/bldg_txt.inc`, `$1E`):** Full economy & town services matching `../model/game.py` bit-for-bit across all 7 towns:
+- **Room 4 — Full-192-Line Colour Town Street (`src/street_kern.inc`, `src/street_logic.inc`):** Cycle-exact colour Western main street across all 7 Iron Line towns with live time-of-day skies (Noon, Sunset, starry Night + dusk/night-only winking Depot Morse lamp), live overhead copper telegraph wire that vanishes from the sky when all spans touching the town are cut, four false-front buildings (Saloon, Telegraph Depot, Sheriff's Office, Livery), boardwalk & hitching rail, mounted/dismounted Horse & Rider sprites, lit doorway glow, and a solid 60fps 48-pixel dynamic status banner (`REDWATR $035`, `FIRE: HITCH`, `UP: LIVERY`, `FIRE: MOUNT`).
+- **Room 5 — 96×80 Warm Ivory-Gold Building Interiors (`src/bldg.inc`, `src/bldg_txt.inc`, `$1E`):** Full economy, wire sabotage/repair, and law services matching `../model/game.py` & `../model/wire.py` bit-for-bit across all 7 towns:
   - **Livery & Store:** buy Horse Tiers 1–3 (`$60/$140/$260`, Tier 3 gated by Rank 2), Canteen Tiers 1–3 (`$35/$85/$160`), and all 4 Tools (`CUTTERS $40`, `SPLICER $55`, `GLASSES $65`, `H.IRON $110` via Left/Right), plus free Rest until Dawn.
-  - **Telegraph Depot:** live circuit span count (`8/8 SPANS LIVE`), Clara's northern line dispatch note, **Rail Tickets (`$15`)** between the 4 rail depots (Redwater, East Spur, Ironbridge, Cinder Flat), and Courier Delivery board.
-  - **Saloon & Sheriff:** Courier Delivery jobs (`$30 + dist*4`, `+16 XP`, `+1 Iron Rep`), Rest until Dawn, live Rank/XP/Heat/Rep readouts, and `$30` Wire Bounty Fine payment.
-- **M1-exact 6507 Engine (`src/basin.inc`):** 16-bit Galois LFSR (`$B400`), invertible `GalStep8`/`GalBack8`, incremental `GalSeekStep`, exact `DecodeSector`, `StepTravel`, `MakeCamp`, `TrailNextDir`, and 16-bit `BasinAddCash` / `BasinSubCash` / `BasinAddXP` matching `../model/`.
+  - **Telegraph Depot:** live circuit span count (`8/8 SPANS LIVE`), Clara's northern line dispatch note, **Rail Tickets (`$15`)** between the 4 rail depots (with **"The Wire Beats the Train!"** platform deputy check when destination town knows your wire heat!), **Wire Spurs (`CUT/MEND`)** submenu listing every telegraph span touching the current town (Cut with Cutters for 5-day outage; Mend with Splicer for `+$25`, `+10 XP`, `+1 Iron Rep`), and Courier Delivery board.
+  - **Saloon & Sheriff:** Courier Delivery jobs (`$30 + dist*4`, `+16 XP`, `+1 Iron Rep`), Rest until Dawn, **Outlaw Heist (`+$45`, `+12 XP`, `+1 Range Rep`, wires crime heat across the live connected telegraph circuit only!)**, live Sheriff local-town heat (`TWN:X WIRE:X R:X`) & active witness count (`WIT:X`), and `$30` Wire Bounty Fine payment.
+- **M1-exact 6507 Engine (`src/basin.inc`, `src/wire.inc`):** 16-bit Galois LFSR (`$B400`), invertible `GalStep8`/`GalBack8`, incremental `GalSeekStep`, exact `DecodeSector`, `StepTravel`, `MakeCamp`, `TrailNextDir`, 16-bit `BasinAddCash` / `BasinSubCash` / `BasinAddXP`, 7-town live telegraph circuit BFS (`WireConnectedMask`), 5-day Syndicate lineman auto-repair (`BasinCheckRepairs` / `WireCheckRepairs`), and physical off-wire `WitnessRider` propagation & camp settlement (`WireTickWitnesses`) matching `../model/`.
 
 ## Controls (Stella / Atari 2600)
 
@@ -58,31 +58,32 @@ Currently at **Milestone M3: Towns & Camp** (32K 3E / 16 × 2K slices, growing u
 ```bash
 cd last-spur/rom
 make             # generates tables from ../model/ and builds build/lastspur.bin (32K 3E)
-make test        # runs 2,351-frame cycle-exact 6507 parity & 262-line verification (test_m2.py + test_m3.py)
-make capture     # renders 9 full-192-line NTSC TIA PNG screenshots in build/
+make test        # runs 7,395-frame cycle-exact 6507 parity & 262-line verification (test_m2 + test_m3 + test_m4)
+make capture     # renders 13 full-192-line NTSC TIA PNG screenshots in build/
 stella -type 3E build/lastspur.bin
 ```
 
 > Note: pass `-type 3E` to Stella so it loads the 32K 3E cartridge with 3E RAM banks enabled.
 
-## Slice & Zero-Page Budget (M3)
+## Slice & Zero-Page Budget (M4)
 
 | Slice | Contents | Free Bytes |
 | --- | --- | --- |
 | `0` (`SL_TITLE`) | Room table + 192-line Western Title + marquee/panorama/48px tables | 588 |
 | `1` (`SL_OPTS`) | 96×80 Warm Ivory-Gold Options & Seed | 1,667 |
-| `2` (`SL_MAP`) | 192-line Colour Playfield Territory Map kernel + Bresenham spans | 1,553 |
+| `2` (`SL_MAP`) | 192-line Colour Playfield Territory Map kernel + Bresenham spans | 1,520 |
 | `3` (`SL_RIDE`) | 192-line Horizon Ride colour kernel + aligned sprites/palettes | 58 |
-| `4` (`SL_BASIN`) | Generated tables + M1-exact LFSR, decode, travel, camp, cash/XP, ridge packer | 585 |
-| `5` (`SL_RIDE_LOGIC`) | Horizon landmark projector, gauges, 48px banner & live heading display | 95 |
-| `6` (`SL_TEXT`) | 4×5 Font, 96×80 DrawStr/TxtFlush, 48px PackBan48Impl & Options UI | 993 |
-| `7` (`SL_MAP_LOGIC`) | Colour Map grid builder, 3 overlays, Trail Ride/F:TOWN/F:CAMP/auto-face | 56 |
-| `8` (`SL_STREET`) | 192-line Town Street kernel + 40-col facades + Horse/Rider sprites | 303 |
-| `9` (`SL_STREET_LOGIC`) | Town Street logic, 48px dynamic banner & M3 Town Economy engine | 232 |
-| `10` (`SL_BLDG`) | 96×80 Town Building Interiors state & menus (Saloon/Depot/Sheriff/Livery) | 1,434 |
-| `11` (`SL_BLDG_TXT`) | 96×80 Building Interiors text & decimal HUD renderer | 92 |
-| `12..14` | Reserved for M4–M6 (Wire/Law, Showdown, Story, Audio) | 6,144 |
-| `15` (Fixed) | `ls_fixed.inc` (Dual-mode 192-line Colour + 96×80 + MapGridKern + Ban48) | 343 |
+| `4` (`SL_BASIN`) | Generated tables + M1-exact LFSR, decode, travel, camp, lineman repair, cash/XP | 517 |
+| `5` (`SL_RIDE_LOGIC`) | Horizon landmark projector, gauges, witness tick/settle, 48px banner & heading | 35 |
+| `6` (`SL_TEXT`) | 4×5 Font, 96×80 DrawStr/TxtFlush, 48px PackBan48Impl, Options & Bldg messages | 706 |
+| `7` (`SL_MAP_LOGIC`) | Colour Map grid builder, 3 overlays + witness pips, Trail Ride/F:TOWN/F:CAMP | 2 |
+| `8` (`SL_STREET`) | 192-line Town Street kernel (live/dead overhead wire) + 40-col facades | 303 |
+| `9` (`SL_STREET_LOGIC`) | Town Street logic, 48px dynamic banner & Town Economy / Outlaw Heist | 145 |
+| `10` (`SL_BLDG`) | 96×80 Town Building Interiors state & menus (Saloon/Depot/Wire/Rail/Sheriff/Livery) | 1,293 |
+| `11` (`SL_BLDG_TXT`) | 96×80 Building Interiors text, Wire Spurs & Sheriff Law HUD renderer | 98 |
+| `12` (`SL_WIRE`) | M4 Wire & Law engine (7-town BFS, Cut/Mend, Lineman repair, Rail check, Witnesses) | 919 |
+| `13..14` | Reserved for M5–M6 (Showdown, Saloon Cards, Story, Audio, Trail Log) | 4,096 |
+| `15` (Fixed) | `ls_fixed.inc` (Dual-mode 192-line Colour + 96×80 + MapGridKern + Ban48 + FarJump) | 332 |
 
 - **Zero Page:** deepest room ends at `$F0` (stack lowest observed `$F0`, 16 bytes stack).
-- **Timing:** 2,351/2,351 frames locked at **262 scanlines** across all 6 rooms (`test_m2.py`: 1,190 + `test_m3.py`: 1,161), 0 bad reads, 0 bad writes.
+- **Timing:** **7,395/7,395 frames** locked at **262 scanlines** across all 6 rooms (`test_m2.py`: 1,190 + `test_m3.py`: 1,179 + `test_m4.py`: 5,026), 0 bad reads, 0 bad writes.

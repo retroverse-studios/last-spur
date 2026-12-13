@@ -76,7 +76,13 @@ ST_STREET_X     = $37           ;  1 byte: saved Street horse/rider X (12..136)
 ST_JOB_DST      = $38           ;  1 byte: active delivery target town (0..6) or $FF
 ST_JOB_PAY      = $39           ;  1 byte: active delivery payout ($)
 ST_STORY        = $3A           ;  1 byte: main story stage (0..9)
-ST_CLEAR_END    = $40
+ST_TOWN_HEAT    = $40           ;  7 bytes: known wire heat (0..3) per town (0..6)
+ST_WIT_CNT      = $47           ;  1 byte: active physical WitnessRiders (0..4)
+ST_WIT_X        = $48           ;  4 bytes: witness X (0..15)
+ST_WIT_Y        = $4C           ;  4 bytes: witness Y (0..15)
+ST_WIT_DST      = $50           ;  4 bytes: witness target town id (0..6)
+ST_WIT_TTL      = $54           ;  4 bytes: witness TTL steps remaining
+ST_CLEAR_END    = $58
 
 ; Macros for cross-slice FarCall
         MAC FAR ; slice, addr

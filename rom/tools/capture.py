@@ -306,7 +306,94 @@ def main():
     lab.frames(44)
     tia.capture_frame(lab).save(os.path.join(BUILD, "shot_bldg_livery.png"))
 
-    print("Captured 9 M2+M3 screenshots in build/ (bad_frames:", len(lab.bad_frames), ")")
+    # Helper: ride/walk reliably to exact doorway X
+    def walk_to(target_x):
+        for _ in range(220):
+            rx = lab.z("st_rx")
+            if abs(rx - target_x) <= 2:
+                break
+            lab.frame(stick="R" if rx < target_x else "L")
+        lab.frames(6)
+
+    # 10. M4: Saloon Outlaw Heist -> Sheriff local heat + witnesses readout!
+    lab.press(select=True)         # Livery -> Street
+    lab.frames(14)
+    lab.press(fire=True)           # remount
+    lab.frames(6)
+    walk_to(18)                    # Saloon doorway
+    lab.press(fire=True)           # hitch at Saloon
+    lab.frames(8)
+    lab.press("U")                 # enter Saloon
+    lab.frames(44)
+    lab.press("D")
+    lab.frames(10)
+    lab.press("D")                 # OUTLAW HEIST +$45 HOT
+    lab.frames(10)
+    lab.press(fire=True)           # commit heist -> $80, heat_wire=1!
+    lab.frames(40)
+    tia.capture_frame(lab).save(os.path.join(BUILD, "shot_bldg_heist.png"))
+    lab.press(select=True)         # Saloon -> Street
+    lab.frames(14)
+    lab.press(fire=True)           # remount
+    lab.frames(6)
+    walk_to(92)                    # Sheriff doorway
+    lab.press(fire=True)           # hitch at Sheriff
+    lab.frames(8)
+    lab.press("U")                 # enter Sheriff
+    lab.frames(44)
+    tia.capture_frame(lab).save(os.path.join(BUILD, "shot_bldg_sheriff.png"))
+
+    # 11. M4: Buy Wire Cutters ($40) at Livery -> Depot WIRE SPURS -> Cut Span 0!
+    lab.press(select=True)         # Sheriff -> Street
+    lab.frames(14)
+    lab.press(fire=True)           # remount
+    lab.frames(6)
+    walk_to(130)                   # Livery doorway
+    lab.press(fire=True)
+    lab.frames(8)
+    lab.press("U")                 # enter Livery
+    lab.frames(44)
+    lab.press("D")
+    lab.frames(10)
+    lab.press("D")                 # item 2 = WIRE CUTTERS $40
+    lab.frames(10)
+    lab.press(fire=True)
+    lab.frames(40)
+    lab.press(select=True)         # Livery -> Street
+    lab.frames(14)
+    lab.press(fire=True)           # remount
+    lab.frames(6)
+    walk_to(52)                    # Depot doorway
+    lab.press(fire=True)
+    lab.frames(8)
+    lab.press("U")                 # enter Depot
+    lab.frames(44)
+    lab.press("D")
+    lab.frames(10)
+    lab.press("D")                 # item 2 = WIRE SPURS (CUT/MEND)
+    lab.frames(10)
+    lab.press(fire=True)
+    lab.frames(44)
+    lab.press(fire=True)           # cut Span 0 (Redwater - East Spur)!
+    lab.frames(44)
+    tia.capture_frame(lab).save(os.path.join(BUILD, "shot_bldg_wire.png"))
+
+    # 12. M4: Cut remaining 2 Redwater spans (Ironbridge, Brimstone) -> Town Street dead wire!
+    lab.press("D")
+    lab.frames(10)
+    lab.press(fire=True)           # cut Span 1 (Ironbridge)
+    lab.frames(40)
+    lab.press("D")
+    lab.frames(10)
+    lab.press(fire=True)           # cut Span 4 (Brimstone)
+    lab.frames(40)
+    lab.press(select=True)         # Wire Spurs -> Depot
+    lab.frames(16)
+    lab.press(select=True)         # Depot -> Street (overhead copper wire GONE!)
+    lab.frames(18)
+    tia.capture_frame(lab).save(os.path.join(BUILD, "shot_street_deadwire.png"))
+
+    print("Captured 13 M2+M3+M4 screenshots in build/ (bad_frames:", len(lab.bad_frames), ")")
 
 
 if __name__ == "__main__":

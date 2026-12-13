@@ -28,7 +28,16 @@ BldgInit
 CalcBldgMax
         lda bg_sub
         beq .main
-        lda #5                  ; Rail picker: 4 rail towns + CANCEL
+        cmp #1
+        beq .rail
+        ; bg_sub == 2: Wire Spur menu = WireTownSpanCount(bg_town) + 1 (BACK)
+        lda bg_town
+        FAR_A SL_WIRE, WireTownSpanCount
+        clc
+        adc #1
+        sta bg_max
+        rts
+.rail   lda #5                  ; Rail picker: 4 rail towns + CANCEL
         sta bg_max
         rts
 .main   ldx bg_bldg
@@ -36,15 +45,24 @@ CalcBldgMax
         sta bg_max
         rts
 
-BldgMaxTab .byte 3, 3, 3, 5     ; Saloon=3, Depot=3, Sheriff=3, Livery=5
+BldgMaxTab .byte 4, 4, 3, 5     ; Saloon=4, Depot=4, Sheriff=3, Livery=5
 
 ; ------------------------------------------------------------------ BldgWork
         SUBROUTINE
 BldgWork
-        ; --- Rail travel LFSR seek before arriving on destination Town Street ---
+        ; --- Rail travel: bg_seek=2 runs WireRailCheck, bg_seek=1 seeks LFSR -> Street ---
         ldx bg_seek
         beq .not_seek
-        TIME_LEFT 26
+        cpx #2
+        bne .do_seek
+        TIME_LEFT 40
+        bcc .ret_w
+        FAR SL_WIRE, WireRailCheck
+        lda #1
+        sta bg_seek
+        rts
+.do_seek
+        TIME_LEFT 40
         bcc .ret_w
         lda py
         asl
@@ -161,14 +179,41 @@ BldgWork
         jmp .draw
 
 .do_act lda bg_sub
-        bne .act_rail
-        lda bg_bldg
-        beq .act_saloon
+        beq .act_main
         cmp #1
-        beq .act_depot
-        cmp #2
-        beq .act_sheriff
-        jmp .act_livery
+        beq .act_rail
+        jmp .act_wire
+.act_main
+        lda bg_bldg
+        bne .am_1
+        jmp .act_saloon
+.am_1   cmp #1
+        bne .am_2
+        jmp .act_depot
+.am_2   cmp #2
+        bne .am_3
+        jmp .act_sheriff
+.am_3   jmp .act_livery
+
+; --- Wire Spur Cut/Mend Submenu (bg_sub == 2) ---
+.act_wire
+        lda bg_sel
+        clc
+        adc #1
+        cmp bg_max              ; last item = BACK?
+        bne .wire_tog
+        lda #0
+        sta bg_sub
+        sta bg_sel
+        sta bg_step
+        jsr CalcBldgMax
+        jmp .draw
+.wire_tog
+        ldx bg_town
+        lda bg_sel
+        FAR_A SL_WIRE, WireGetNthSpan   ; A = span_id (0..7)
+        FAR_A SL_WIRE, WireToggleSpan   ; Cut or Mend -> A = bg_msg!
+        jmp .msg_done
 
 ; --- Rail Destination Picker (bg_sub == 1) ---
 .act_rail
@@ -179,45 +224,58 @@ BldgWork
         sta bg_sub
         sta bg_sel
         sta bg_step
-        jsr CalcBldgMax
-        jmp .draw
+        jmp CalcBldgMax
 .rail_go
         FAR_A SL_STREET_LOGIC, EconTakeRail
         bcs .rail_ok
-        sta bg_msg
-        lda #0
-        sta bg_step
-        jmp .draw
+        jmp .msg_done
 .rail_ok
-        lda #1
-        sta bg_seek             ; incrementally seek LFSR -> ROOM_STREET at destination!
+        lda #2                  ; 2 = run WireRailCheck next VBLANK, then seek LFSR -> Street!
+        sta bg_seek
         rts
 
-; --- Building 0: SALOON (0=Delivery, 1=Rest, 2=Leave) ---
+; --- Building 0: SALOON (0=Delivery, 1=Rest, 2=Outlaw Heist, 3=Leave) ---
 .act_saloon
         lda bg_sel
         beq .do_deliv
         cmp #1
-        beq .do_rest
+        bne .as_2
+        jmp .do_rest
+.as_2   cmp #2
+        beq .do_raid
         jmp .exit_st
+.do_raid
+        FAR SL_STREET_LOGIC, EconOutlawRaid
+        pha
+        lda #1
+        FAR_A SL_WIRE, WireReportCrime  ; max 1 FAR deep -> stack >= $F3!
+        pla
+        jmp .msg_done
 
-; --- Building 1: TELEGRAPH DEPOT (0=Rail, 1=Delivery, 2=Leave) ---
+; --- Building 1: TELEGRAPH DEPOT (0=Rail, 1=Delivery, 2=Wire Spurs, 3=Leave) ---
 .act_depot
         lda bg_sel
         beq .open_rail
         cmp #1
         beq .do_deliv
+        cmp #2
+        beq .open_wire
         jmp .exit_st
+.open_wire
+        lda #2
+        sta bg_sub
+        lda #0
+        sta bg_sel
+        sta bg_msg
+        sta bg_step
+        jmp CalcBldgMax
 .open_rail
         ; Only towns 0..3 have rail tracks!
         lda bg_town
         cmp #4
         bcc .rail_menu
         lda #3                  ; no rail tracks here
-        sta bg_msg
-        lda #0
-        sta bg_step
-        jmp .draw
+        jmp .msg_done
 .rail_menu
         lda #1
         sta bg_sub
@@ -225,8 +283,7 @@ BldgWork
         sta bg_sel
         sta bg_msg
         sta bg_step
-        jsr CalcBldgMax
-        jmp .draw
+        jmp CalcBldgMax
 
 ; --- Building 2: SHERIFF (0=Delivery/Patrol, 1=Pay Fine, 2=Leave) ---
 .act_sheriff
@@ -238,22 +295,14 @@ BldgWork
 
 .do_deliv
         FAR SL_STREET_LOGIC, EconDelivery
-        sta bg_msg
-        lda #0
-        sta bg_step
-        jmp .draw
+        jmp .msg_done
 .do_rest
         FAR SL_STREET_LOGIC, EconRestTown
-        sta bg_msg
-        lda #0
-        sta bg_step
-        jmp .draw
+        jmp .msg_done
 .do_fine
-        FAR SL_STREET_LOGIC, EconPayFine
-        sta bg_msg
-        lda #0
-        sta bg_step
-        jmp .draw
+        lda bg_town
+        FAR_A SL_WIRE, WirePayTownFine
+        jmp .msg_done
 
 ; --- Building 3: LIVERY & STORE (0=Horse, 1=Canteen, 2=Tool, 3=Rest, 4=Leave) ---
 .act_livery
@@ -267,21 +316,16 @@ BldgWork
         beq .do_rest
         jmp .exit_st
 .buy_h  FAR SL_STREET_LOGIC, EconBuyHorse
-        sta bg_msg
-        lda #0
-        sta bg_step
-        jmp .draw
+        jmp .msg_done
 .buy_c  FAR SL_STREET_LOGIC, EconBuyCanteen
-        sta bg_msg
-        lda #0
-        sta bg_step
-        jmp .draw
+        jmp .msg_done
 .buy_t  lda bg_tmp
         FAR_A SL_STREET_LOGIC, EconBuyTool
+.msg_done
         sta bg_msg
         lda #0
         sta bg_step
-        jmp .draw
+        rts
 
 ; --- Incremental 96x80 screen drawer (18 half-lines: 0..17, runs cleanly in VBLANK!) ---
 .draw   lda bg_step

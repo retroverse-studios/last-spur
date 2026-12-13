@@ -203,7 +203,9 @@ def main():
     results.append((lab.z("day") == prev_day + 1 and lab.z("tick") == 0 and "RESTED" in rtxt(lab, 64),
                     f"Rest until Dawn advances Day {prev_day}->{lab.z('day')} ({rtxt(lab, 64)!r})"))
 
-    # Leave Saloon via menu item 2 ("BACK TO STREET")
+    # Leave Saloon via menu item 3 ("BACK TO STREET")
+    lab.press("D")
+    lab.frames(12)
     lab.press("D")
     lab.frames(16)
     lab.press(fire=True)

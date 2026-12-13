@@ -50,10 +50,19 @@ UpdateTitleCols
 ; TitleWork: A = 0 (VBLANK, fresh input) or 1 (Overscan).
         SUBROUTINE
 TitleWork
-        ; Incremental LFSR seek to START_POS when starting a new game
+        ; Incremental new-game init (ti_seek=2) & LFSR seek (ti_seek=1)
         lda ti_seek
         beq .not_seek
-        TIME_LEFT 26
+        cmp #2
+        bne .do_seek
+        TIME_LEFT 36
+        bcc .ret
+        FAR SL_BASIN, BasinInitState
+        lda #1
+        sta ti_seek
+        rts
+.do_seek
+        TIME_LEFT 30
         bcc .ret
         lda #START_POS
         FAR_A SL_BASIN, GalSeekStep
@@ -104,8 +113,8 @@ TitleWork
         lda gflags
         and #$40
         bne .resume
-        FAR SL_BASIN, BasinNewGame
-        lda #1
+        jsr StClear
+        lda #2
         sta ti_seek
         rts
 .resume lda #ROOM_RIDE

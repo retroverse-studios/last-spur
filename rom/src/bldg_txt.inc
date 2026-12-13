@@ -51,8 +51,18 @@ BtStrAX sta mw
 BtStr   ldy #0
 .l      lda (mw),y
         beq .d
-        jsr BtCh
-        iny
+        sta mb
+        lda g_tlen
+        inc g_tlen
+        sec
+        sbc g_tstart
+        bcc .nx
+        cmp #12
+        bcs .nx
+        tax
+        lda mb
+        sta g_txtbuf,x
+.nx     iny
         bne .l
 .d      rts
 
@@ -142,7 +152,11 @@ TxtDrawBldg
         ldx bg_bldg
         lda bg_sub
         beq .r0_b
-        ldx #4                  ; "RAIL" header when in Rail picker!
+        cmp #1
+        beq .r0_rl
+        ldx #5                  ; "WIRE" header when in Wire Spur menu!
+        bne .r0_b
+.r0_rl  ldx #4                  ; "RAIL" header when in Rail picker!
 .r0_b   lda BNameLo,x
         ldy BNameHi,x
         sty mw+1
@@ -195,14 +209,11 @@ TxtDrawBldg
 
 .chk7   cmp #7
         bne .chk8
-        ; --- Row 7: Status feedback line (bg_msg 0..8) ---
-        ldx bg_msg
-        lda MsgLo,x
-        ldy MsgHi,x
-        sty mw+1
-        sta mw
-        jsr BtStr
-        jmp BtFlDone
+        ; --- Row 7: Status feedback line (bg_msg 0..13, hosted in SL_TEXT!) ---
+        pla                     ; discard pushed ST_ROW (TxtDrawBldgMsg flushes ST_ROW!)
+        lda bg_msg
+        FAR_A SL_TEXT, TxtDrawBldgMsg
+        rts
 
 .chk8   cmp #8
         bne .body
@@ -223,7 +234,11 @@ TxtDrawBldg
         sta bg_tmp+1            ; item index (0..4)
         lda bg_sub
         beq .main_b
+        cmp #1
+        bne .go_wire
         jmp .draw_rail
+.go_wire
+        jmp .draw_wire
 .main_b lda bg_bldg
         bne .not_sal
         jmp .draw_saloon
@@ -260,21 +275,42 @@ TxtDrawBldg
         PSTR_FL StrHere
 .rl_p   PSTR_FL StrFare15
 
+; ---- Wire Spur Cut/Mend Menu (bg_sub == 2, items 0..bg_max-1) ----
+.draw_wire
+        lda bg_tmp+1
+        cmp bg_max
+        bcc .wr_ok
+        jmp BtFlDone            ; blank unused lower rows
+.wr_ok  jsr BtCursor
+        lda bg_tmp+1
+        clc
+        adc #1
+        cmp bg_max
+        bne .wr_sp
+        PSTR_FL StrCancel
+.wr_sp  ldx bg_town
+        lda bg_tmp+1
+        FAR_A SL_WIRE, WireGetNthSpan   ; X = other_town, C = 1 live / 0 cut
+        php                     ; save Carry (live/cut)
+        lda BtFullLo,x
+        ldy BtFullHi,x
+        sty mw+1
+        sta mw
+        jsr BtStr
+        lda #19
+        jsr BtTab
+        plp
+        bcs .wr_lv
+        PSTR_FL StrCut
+.wr_lv  PSTR_FL StrLive
+
 ; ---- Building 0: SALOON ----
 .draw_saloon
         lda bg_tmp+1
-        cmp #3
+        cmp #4
         bcc .sal_m
-        beq .sal_r3
-        lda #<StrSalTip0
-        ldx #>StrSalTip0
-        ldy bg_town
-        beq .sal_s
-        lda #<StrSalTip1
-        ldx #>StrSalTip1
-.sal_s  jsr BtStrAX
-        jmp BtFlDone
-.sal_r3 PSTR StrRank
+        ; Row 6: "RANK: <NAME>  XP:XXX"
+        PSTR StrRank
         ldy #ST_RANK
         jsr StReadByte
         tax
@@ -301,23 +337,18 @@ TxtDrawBldg
 .sal_1  cmp #1
         bne .sal_2
         PSTR_FL StrRestDawn
-.sal_2  PSTR_FL StrLeave
+.sal_2  cmp #2
+        bne .sal_3
+        PSTR_FL StrRaid
+.sal_3  PSTR_FL StrLeave
 
 ; ---- Building 1: TELEGRAPH DEPOT ----
 .draw_depot
         lda bg_tmp+1
-        cmp #3
+        cmp #4
         bcc .dep_m
-        beq .dep_r3
-        lda #<StrDepTip0
-        ldx #>StrDepTip0
-        ldy bg_town
-        beq .dep_s
-        lda #<StrDepTip1
-        ldx #>StrDepTip1
-.dep_s  jsr BtStrAX
-        jmp BtFlDone
-.dep_r3 PSTR StrWire
+        ; Row 6: "WIRE: X/8 SPANS LIVE"
+        PSTR StrWire
         lda intact
         ldx #0
         ldy #8
@@ -344,7 +375,10 @@ TxtDrawBldg
         bne .dep_2
         jsr BtDrawDelivLine
         jmp BtFlDone
-.dep_2  PSTR_FL StrLeave
+.dep_2  cmp #2
+        bne .dep_3
+        PSTR_FL StrWireMenu
+.dep_3  PSTR_FL StrLeave
 
 ; ---- Building 2: SHERIFF ----
 .draw_sheriff
@@ -352,14 +386,44 @@ TxtDrawBldg
         cmp #3
         bcc .sh_m
         beq .sh_r3
+        ; Row 6: "REP I:X R:X   WIT:X"
         PSTR StrRep
         ldy #ST_REP
         jsr StReadByte
-        jmp .sh_pair
-.sh_r3  PSTR StrHeat
+        pha
+        and #$0F
+        clc
+        adc #'0
+        jsr BtCh
+        PSTR StrRng
+        pla
+        lsr
+        lsr
+        lsr
+        lsr
+        clc
+        adc #'0
+        jsr BtCh
+        PSTR StrWit
+        ldy #ST_WIT_CNT
+        jsr StReadByte
+        clc
+        adc #'0
+        jsr BtCh
+        jmp BtFlDone
+.sh_r3  ; Row 5: "TWN:X WIRE:X RNG:X"
+        PSTR StrTwnH
+        lda bg_town
+        clc
+        adc #ST_TOWN_HEAT
+        tay
+        jsr StReadByte
+        clc
+        adc #'0
+        jsr BtCh
+        PSTR StrWireH
         ldy #ST_HEAT
         jsr StReadByte
-.sh_pair
         pha
         and #$0F
         clc
@@ -527,13 +591,14 @@ BtCCost     .byte 0, 35, 85, 160
 BtTCost     .byte 40, 55, 65, 110
 BtToolMask  .byte $01, $02, $04, $08
 
-BNameLo     .byte <BN0,<BN1,<BN2,<BN3,<BN4
-BNameHi     .byte >BN0,>BN1,>BN2,>BN3,>BN4
+BNameLo     .byte <BN0,<BN1,<BN2,<BN3,<BN4,<BN5
+BNameHi     .byte >BN0,>BN1,>BN2,>BN3,>BN4,>BN5
 BN0         .byte "SALOON",0
 BN1         .byte "DEPOT",0
 BN2         .byte "SHERIFF",0
 BN3         .byte "LIVERY",0
 BN4         .byte "RAIL",0
+BN5         .byte "WIRE",0
 
 RankLo      .byte <Rk0,<Rk1,<Rk2,<Rk3,<Rk4
 RankHi      .byte >Rk0,>Rk1,>Rk2,>Rk3,>Rk4
@@ -549,18 +614,6 @@ Tl0         .byte "CUTTERS <L/R>",0
 Tl1         .byte "SPLICER <L/R>",0
 Tl2         .byte "GLASSES <L/R>",0
 Tl3         .byte "H.IRON  <L/R>",0
-
-MsgLo       .byte <M0,<M1,<M2,<M3,<M4,<M5,<M6,<M7,<M8
-MsgHi       .byte >M0,>M1,>M2,>M3,>M4,>M5,>M6,>M7,>M8
-M0          .byte " ",0
-M1          .byte "BOUGHT!",0
-M2          .byte "NOT ENOUGH CASH!",0
-M3          .byte "UNAVAILABLE / OWNED",0
-M4          .byte "RESTED UNTIL DAWN!",0
-M5          .byte "JOB TAKEN! CHECK MAP",0
-M6          .byte "JOB PAID! +16 XP",0
-M7          .byte "BOUNTY FINE PAID!",0
-M8          .byte "NEED RANK 2 (GUN)!",0
 
 StrCtlStd   .byte "UP/DN:SEL FIRE:OK SEL:ST",0
 StrCtlLiv   .byte "FIRE:BUY L/R:TOOL SEL:ST",0
@@ -584,10 +637,13 @@ StrRank     .byte "RANK: ",0
 StrXP       .byte "XP:",0
 StrWire     .byte "WIRE: ",0
 StrSpans    .byte "/8 SPANS LIVE",0
-StrHeat     .byte "HEAT WIRE:",0
-StrRep      .byte "REP  IRON:",0
-StrRng      .byte " RANGE:",0
-StrSalTip0  .byte "ASK CLARA AT DEPOT",0
-StrSalTip1  .byte "IRON LINE TOWN SALOON",0
-StrDepTip0  .byte "CLARA: NORTH LINE DEAD",0
-StrDepTip1  .byte "TELEGRAPH CIRCUIT LIVE",0
+StrTwnH     .byte "TWN:",0
+StrWireH    .byte " WIRE:",0
+StrRep      .byte "REP I:",0
+StrRng      .byte " R:",0
+StrWit      .byte "  WIT:",0
+StrRaid     .byte "OUTLAW HEIST +$45 HOT",0
+StrWireMenu .byte "WIRE SPURS (CUT/MEND)",0
+StrTo       .byte "TO ",0
+StrLive     .byte "LIVE",0
+StrCut      .byte "CUT",0

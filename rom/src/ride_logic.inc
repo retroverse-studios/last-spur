@@ -69,6 +69,31 @@ RideWorkImpl
         ; --- Part 0 (VBLANK): Input, Display Sync, Movement ---
         jsr SyncDisplay
 
+        ; Deferred WitnessRider tick / camp settlement (runs in clean VBLANK, max 1 FAR deep!)
+        ; Advances 4 steps/frame while camped -> settles <= 4 frames (~66ms) with 262-line lock!
+        bit gflags
+        bpl .chk_wt1
+        ldy #ST_WIT_CNT
+        jsr StReadByte
+        beq .chk_wt1
+        lda #4
+        FAR_A SL_WIRE, WireTickWitnesses
+        rts
+.chk_wt1
+        lda rd_hud
+        and #$04
+        beq .chk_sel_r
+        lda rd_hud
+        and #$FB
+        sta rd_hud
+        ldy #ST_WIT_CNT
+        jsr StReadByte
+        beq .chk_sel_r
+        lda #1
+        FAR_A SL_WIRE, WireTickWitnesses
+        rts
+.chk_sel_r
+
         ; SELECT -> 96x80 Territory Map (save player pos as cursor in RAM_STATE!)
         lda btnNew
         and #$02
@@ -151,7 +176,7 @@ RideWorkImpl
         sta rd_hud
         jsr UpdateSkyGnd
         jsr UpdateGauges
-        jmp .part0_end
+        rts
 
 .break_camp
         jsr ClearCamp
@@ -347,7 +372,7 @@ CompletePendingMove
         sta rd_msg
         lda #120
         sta rd_mtmr
-.m_hud  lda #$01                ; rebuild 48px banner!
+.m_hud  lda #$05                ; bit 0 = rebuild banner, bit 2 = tick witnesses (1 step)!
         sta rd_hud
         jsr UpdateSkyGnd
         jmp UpdateGauges

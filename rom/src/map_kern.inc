@@ -31,7 +31,7 @@ MapInit
         lda #>MapInitImpl
         sta fvec+1
         ldy #SL_MAP_LOGIC
-        jmp FarCall
+        jmp FarJump
 
         SUBROUTINE
 MapWork
@@ -40,7 +40,7 @@ MapWork
         ldy #>MapWorkImpl
         sty fvec+1
         ldy #SL_MAP_LOGIC
-        jmp FarCall
+        jmp FarJump
 
 ; ================================================================== MapKern (192 WSYNCs)
         SUBROUTINE
