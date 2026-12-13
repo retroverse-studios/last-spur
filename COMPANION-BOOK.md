@@ -111,4 +111,6 @@ Mercer did not return to East Spur to turn in his transit or his field notebooks
 
 ---
 
+*For gameplay rules, console switches, and your blank 25-digit Trail Log Sheet, see [MANUAL.md](MANUAL.md). For illustrated frontier backstories set before your arrival, see [Tales of the Cinder Basin (`COMICS.md`)](COMICS.md).*
+
 *Licensed under CC BY-NC-SA 4.0 (see `LICENSE-DOCS`).*

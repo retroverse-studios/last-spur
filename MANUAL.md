@@ -17,6 +17,9 @@
    - **A:** **30 Hz Flicker mode** for 96×80 parchment screens (higher perceived vertical density on CRT televisions).
    - You can also switch between Scanlines and Flicker at any time from the in-game **Options** screen — no console switch required.
 
+### In Your Browser
+Play the exact 64K 3E cartridge directly in your browser on the [Last Spur landing page](https://retroverse-studios.github.io/last-spur/) (click the TV screen, use Arrow keys + Space, and `SELECT`/`RESET` switches below the screen).
+
 ### In Stella (Emulator)
 ```bash
 stella -type 3E -rc savekey build/lastspur.bin
@@ -203,6 +206,14 @@ The Atari 2600 has no built-in battery save, so when playing without a SaveKey, 
 | | | `_____` | `_____` | `_____` | `_____` | `_____` |
 | | | `_____` | `_____` | `_____` | `_____` | `_____` |
 | | | `_____` | `_____` | `_____` | `_____` | `_____` |
+
+---
+
+## 9. Further Reading in the Box
+
+- **[The Cinder Basin Gazetteer & Depot Ledger (`COMPANION-BOOK.md`)](COMPANION-BOOK.md)** — Clara Vance's spoiler-free in-world lore book covering all seven towns, eight copper spans, and Open Range landmarks.
+- **[Tales of the Cinder Basin (`COMICS.md`)](COMICS.md)** — Vintage pack-in mini-comic series outline & Issue #1 script (*"The Tenth Pole"*), packed with subtle frontier clues and zero story spoilers.
+- **[The Frontier Hint Book (`HINT-BOOK.md`)](HINT-BOOK.md)** — Progressive click-to-reveal hints and full walkthrough (**spoilers ahead!** — guarded by three stern frontier warnings).
 
 ---
 

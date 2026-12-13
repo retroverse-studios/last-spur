@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Last Spur — Open-World Western for the Atari 2600</title>
-<meta name="description" content="Last Spur, an open-world frontier Western for the Atari 2600 (256K 3E, 32K RAM, pure 6507). Ride toward a shifting NTSC horizon where law travels only as fast as a rider or a telegraph wire.">
-<meta property="og:title" content="Last Spur — Atari 2600">
-<meta property="og:description" content="An open-world frontier Western for the Atari 2600. Coming soon from RetroVerse Studios.">
+<meta name="description" content="Last Spur, a playable open-world frontier Western for the Atari 2600 (64K 3E, pure 6507, 262 NTSC scanlines). Ride toward a shifting NTSC horizon where law travels only as fast as a rider or a telegraph wire.">
+<meta property="og:title" content="Last Spur — Playable Open-World Western for the Atari 2600">
+<meta property="og:description" content="Playable 64K 3E open-world frontier Western for the Atari 2600 from RetroVerse Studios. Play in your browser or download the ROM.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#110b09">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -20,11 +20,12 @@
 <header class="bar"><div class="wrap">
   <a class="brand" href="./">Last <span>Spur</span></a>
   <nav>
+    <a href="#play">Play Now</a>
+    <a href="#ways">Ways to Ride</a>
     <a href="#story">The Wire</a>
+    <a href="#shots">Screenshots</a>
     <a href="#world">The Basin</a>
-    <a href="#hardware">2600 Spec</a>
-    <a href="#prior-art">Prior Art</a>
-    <a href="#made">How It's Made</a>
+    <a href="#books">Manual &amp; Lore</a>
     <a href="https://github.com/retroverse-studios/last-spur">GitHub</a>
   </nav>
 </div></header>
@@ -33,20 +34,78 @@
   <canvas id="horizon" width="160" height="100" aria-hidden="true"></canvas>
   <div class="hero-scrim" aria-hidden="true"></div>
   <div class="wrap">
-    <div class="pill"><span class="dot"></span> In Development · Coming Soon · M0 Kernel Spikes Next</div>
-    <p class="over">RetroVerse Studios · Atari 2600 · 256K 3E · Pure 6507</p>
+    <div class="pill"><span class="dot"></span> Playable Now · 64K 3E Cartridge · Pure 6507 · 262 Scanlines</div>
+    <p class="over">RetroVerse Studios · Atari 2600 · 10 Rooms · Trail Log &amp; SaveKey</p>
     <h1>Last <span>Spur</span></h1>
     <p class="lede">An open-world Western for the Atari 2600. Ride a closing frontier toward mesas and camp smoke under a shifting NTSC sky—where law travels only as fast as a rider or a working telegraph wire.</p>
     <div class="buttons">
-      <a class="btn primary" href="https://github.com/retroverse-studios/last-spur">Follow on GitHub</a>
-      <a class="btn" href="https://github.com/retroverse-studios/last-spur/blob/main/SPEC.md">Read the Spec</a>
-      <a class="btn" href="#world">Inspect the Cinder Basin</a>
+      <a class="btn primary" href="#play">Play in Browser</a>
+      <a class="btn" href="last-spur.bin" download="last-spur.bin">Download 64K 3E ROM</a>
+      <a class="btn" href="https://github.com/retroverse-studios/last-spur/blob/main/MANUAL.md">Read Manual</a>
+      <a class="btn" href="https://github.com/retroverse-studios/last-spur/blob/main/COMPANION-BOOK.md">Gazetteer (Lore)</a>
     </div>
-    <p class="sky-note">Background preview: simulated 160×100 NTSC scanline horizon moving between afternoon, dusk and night, illustrating M0-1 (not captured from ROM yet).</p>
+    <p class="sky-note">Complete 64K 3E cartridge verified at 15,170 / 15,170 exact 262-line NTSC frames. Real TIA captures below; playable directly on this page, in Stella (<code>-type 3E -rc savekey</code>), or on flash cartridges.</p>
   </div>
 </section>
 
 <main class="wrap">
+
+<section id="play">
+  <p class="over">Real 6507 Cartridge · 6502.ts 3E Emulator</p>
+  <h2>Play It in Your Browser</h2>
+  <p>This is the exact <strong>64K 3E Atari 2600 ROM</strong> (<code>last-spur.bin</code>) running live in an emulated 1.19 MHz 6507. Ride out of Redwater, visit town saloons and depots, cut or mend copper telegraph spans, survive quick-draw showdowns, and solve <em>The Ghost Dispatch</em>.</p>
+
+  <div class="player-grid">
+    <div class="tv-shell" id="screen" tabindex="0" aria-label="Last Spur Atari 2600 screen. Click to focus, then use Arrow keys and Space.">
+      <canvas id="tv"></canvas>
+      <div class="tv-cover" id="cover">
+        <button class="btn primary" id="power" type="button">Switch On Cartridge</button>
+        <span class="small" id="status">Runs the real 64K 3E ROM in your browser. Click the screen to use arrow keys and Space (or connect a gamepad).</span>
+      </div>
+    </div>
+
+    <div>
+      <h3>Controls</h3>
+      <table class="controls-tbl">
+        <tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>Pan horizon 360&deg; (shows <code>HEAD: N/E/S/W</code>), ride Town Street, or step options</td></tr>
+        <tr><td><kbd>&uarr;</kbd></td><td>Ride forward across the basin, or enter a lit town doorway when on foot</td></tr>
+        <tr><td><kbd>&darr;</kbd></td><td>Make Camp until dawn; press <kbd>&darr;</kbd> again while camped for <strong>Trail Log / SaveKey / Options</strong></td></tr>
+        <tr><td><kbd>Space</kbd></td><td><strong>Fire:</strong> enter Town, hitch/mount horse, draw iron in Showdowns, Trail Ride on Map</td></tr>
+        <tr><td><kbd>SELECT</kbd></td><td>Open <strong>Colour Territory Map</strong>, cycle overlays (<code>TERRAIN / WIRE / WATER</code>), or step back</td></tr>
+        <tr><td><kbd>RESET</kbd> / <kbd>M</kbd></td><td>Return to Title Screen / mute or unmute TIA sound</td></tr>
+      </table>
+
+      <h3>Console Switches</h3>
+      <div class="switches" role="group" aria-label="Console switches">
+        <button class="btn" id="select" type="button" disabled>SELECT</button>
+        <button class="btn" id="reset" type="button" disabled>RESET</button>
+        <button class="btn" id="sound" type="button">Sound on</button>
+      </div>
+      <p class="small-note"><strong>First ten minutes:</strong> Press <strong>Fire</strong> in Redwater (<code>H-13</code>) to enter Town Street, hitch at the <strong>Telegraph Depot</strong>, and press <strong>Up</strong> to check Clara Vance's sounder—or press <strong>Select</strong> anytime to open your Territory Map.</p>
+      <p class="small-note">Want persistent SaveKey saves? <a href="last-spur.bin" download="last-spur.bin">Download the ROM</a> and run <code>stella -type 3E -rc savekey last-spur.bin</code>—or use the built-in <strong>25-digit Trail Log</strong> right in your browser!</p>
+    </div>
+  </div>
+</section>
+
+<section id="ways">
+  <p class="over">Seeded 16 &times; 16 Territory · Play Your Own Way</p>
+  <h2>Three Ways to Ride the Basin</h2>
+  <p>Every 16-bit seed deals a fresh frontier of prairies, red canyons, pine ridges, creeks, springs, and northern alkali around 24 anchored landmarks. Chase the mystery—or carve out your own reputation along the Iron Line and Open Range.</p>
+  <div class="grid-3">
+    <article class="card">
+      <h3>Iron Line Lawman</h3>
+      <p>Run paying courier pouches between the seven rail and stage depots, mend sabotaged telegraph spans with a Splicer Kit, hunt wanted gunmen for Marshal Harlan, and unlock the sealed <strong>Brimstone Marshal Archive</strong>.</p>
+    </article>
+    <article class="card">
+      <h3>Open Range Outlaw</h3>
+      <p>Carry Wire Cutters to sever bridge spans and split the Iron Line circuit before pulling a saloon heist, outride physical <strong>Witness Riders</strong> on the Map, cool your bounty at Dry Well Canyon, and earn <strong>Red Jack's Outlaw Ledger</strong>.</p>
+    </article>
+    <article class="card">
+      <h3>Frontier Explorer</h3>
+      <p>Chart uncharted canyons by compass and smoke plume, hunt saloon rumors for hidden caches, upgrade your horse and canteen for the bone-dry <strong>Salt Reach</strong>, and decide the fate of Silas Mercer's dead spur.</p>
+    </article>
+  </div>
+</section>
 
 <section id="story">
   <div class="two-col">
@@ -85,6 +144,46 @@
       <h3>Pure 6507, No ARM</h3>
       <p>Built on the 3E bankswitching sweet spot: up to 256K of ROM and 32K of RAM, running every line on the console's own 1.19 MHz 6507. Aimed at Stella, browser play, and flash carts that take 3E images of this size.</p>
     </article>
+  </div>
+</section>
+
+<section id="shots">
+  <p class="over">Real NTSC TIA Captures · Direct From last-spur.bin</p>
+  <h2>Inside the 64K 3E Cartridge</h2>
+  <p>Every frame below is captured directly from the running 6507 ROM at 262 NTSC scanlines—mixing 192-line full-colour kernels with crisp 96&times;80 warm-parchment screens (selectable between Scanlines and 30 Hz Flicker).</p>
+  <div class="shot-grid">
+    <figure class="shot-card">
+      <img src="assets/shots/shot_title.png" width="640" height="384" alt="Last Spur 192-line sunset Western title screen" loading="lazy">
+      <figcaption><strong>Western Title</strong>Sunset marquee, lone rider silhouette &amp; 2-channel TIA theme</figcaption>
+    </figure>
+    <figure class="shot-card">
+      <img src="assets/shots/shot_ride_dawn.png" width="640" height="384" alt="Horizon Ride screen with S W N E compass and 48px gold banner" loading="lazy">
+      <figcaption><strong>Horizon Ride</strong>360&deg; panning ridge, live landmarks, S W N E compass &amp; gauges</figcaption>
+    </figure>
+    <figure class="shot-card">
+      <img src="assets/shots/shot_map_terrain.png" width="640" height="384" alt="192-line Colour Territory Map showing Salt Reach and Iron Line" loading="lazy">
+      <figcaption><strong>Territory Map</strong>16&times;16 colour basin, animated Trail Ride &amp; auto-facing</figcaption>
+    </figure>
+    <figure class="shot-card">
+      <img src="assets/shots/shot_map_wire.png" width="640" height="384" alt="Territory Map WIRE overlay showing all 8 copper telegraph spans" loading="lazy">
+      <figcaption><strong>Wire Overlay</strong>All 8 live copper spans, cut-line alerts &amp; Witness Riders</figcaption>
+    </figure>
+    <figure class="shot-card">
+      <img src="assets/shots/shot_street_day.png" width="640" height="384" alt="Redwater Town Street with false-front buildings and overhead telegraph wire" loading="lazy">
+      <figcaption><strong>Town Street</strong>7 towns, overhead wire, hitching rail &amp; lit building doors</figcaption>
+    </figure>
+    <figure class="shot-card">
+      <img src="assets/shots/shot_show_twitch.png" width="640" height="384" alt="High Noon Showdown duel at the moment of the holster glint tell" loading="lazy">
+      <figcaption><strong>High Noon Showdown</strong>Zero-flicker duels, bluff tells, holster glint &amp; TIA wind/heartbeat</figcaption>
+    </figure>
+    <figure class="shot-card">
+      <img src="assets/shots/shot_story_wp1.png" width="640" height="384" alt="96x80 woodcut illustrated cut scene for WP1 The Ghost Dispatch" loading="lazy">
+      <figcaption><strong>Woodcut Cut Scenes</strong>10 bespoke 96&times;48 illustrations, living animations &amp; Morse audio</figcaption>
+    </figure>
+    <figure class="shot-card">
+      <img src="assets/shots/shot_trail_save.png" width="640" height="384" alt="25-digit Trail Log password save screen" loading="lazy">
+      <figcaption><strong>Trail Log &amp; SaveKey</strong>80-bit 25-digit password + Port 2 SaveKey / AtariVox full saves</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -156,10 +255,33 @@
   </div>
 </section>
 
+<section id="books">
+  <p class="over">Inside the Cartridge Box · Manuals, Lore &amp; Mini-Comics</p>
+  <h2>Read Before You Ride</h2>
+  <div class="grid-4">
+    <article class="card">
+      <h3><a href="https://github.com/retroverse-studios/last-spur/blob/main/MANUAL.md">Instruction Manual</a></h3>
+      <p>Complete spoiler-free player guide: controls, Horizon Ride + Territory Map navigation, the Wire Rule, Showdowns, SaveKey setup, and a printable <strong>25-Digit Trail Log Sheet</strong>.</p>
+    </article>
+    <article class="card">
+      <h3><a href="https://github.com/retroverse-studios/last-spur/blob/main/COMPANION-BOOK.md">Cinder Basin Gazetteer</a></h3>
+      <p>Clara Vance's 1879 Redwater Depot Ledger—rich in-world lore covering all 7 Iron Line towns, 8 copper spans, and 13 Open Range landmarks without spoiling <em>The Ghost Dispatch</em>.</p>
+    </article>
+    <article class="card">
+      <h3><a href="https://github.com/retroverse-studios/last-spur/blob/main/COMICS.md">Tales of the Cinder Basin</a></h3>
+      <p>Vintage Atari pack-in mini-comic series pitch &amp; complete Issue #1 script (<em>"The Tenth Pole"</em>)—frontier stories with subtle, spoiler-free gameplay clues woven into the art.</p>
+    </article>
+    <article class="card">
+      <h3><a href="https://github.com/retroverse-studios/last-spur/blob/main/HINT-BOOK.md">Frontier Hint Book</a></h3>
+      <p>Stuck in the Salt Reach or hunting a buried relay? Progressive click-to-reveal nudges and full walkthrough—guarded by <strong>three escalating frontier spoiler warnings</strong>.</p>
+    </article>
+  </div>
+</section>
+
 <section id="hardware">
-  <p class="over">Cartridge Architecture &amp; Build Plan</p>
+  <p class="over">Cartridge Architecture &amp; Verified Build</p>
   <h2>Built the Lockstep Way</h2>
-  <p>Before the full game is assembled, three small 262-line M0 test ROMs prove the signature colour kernels by eye in Stella and on real hardware, followed by a Python reference model that plays hundreds of territories end-to-end.</p>
+  <p>Every rule in the 6507 ROM was first proved in a Python reference model across 500+ seeds, then built in lockstep across 32 &times; 2K slices (64K 3E, pure 6507, 0 ARM coprocessor) and verified frame-for-frame at <strong>15,170 / 15,170 exact 262-line NTSC frames</strong>.</p>
 
   <table class="spec-table">
     <thead>
@@ -171,29 +293,29 @@
     </thead>
     <tbody>
       <tr>
-        <td>Scaffold</td>
-        <td>Spec, prior art, coming-soon site</td>
-        <td><span class="status-badge">Done</span></td>
-      </tr>
-      <tr>
         <td>M0</td>
-        <td>Three 60fps colour kernel ROMs: Horizon Ride (day/night NTSC sky), Redwater Street, Quick-Draw Showdown</td>
-        <td><span class="status-badge">Next</span></td>
+        <td>Three 262-line colour kernel test ROMs: Horizon Ride, Redwater Street, Quick-Draw Showdown</td>
+        <td><span class="status-badge done">Done</span></td>
       </tr>
       <tr>
         <td>M1</td>
-        <td>Python reference model: 16×16 seeded basin, telegraph &amp; witness simulation, 500-seed story &amp; roam proof</td>
-        <td>Planned</td>
+        <td>Python reference model: 16&times;16 seeded basin, wire &amp; witness simulation, 500-seed story &amp; roam proof</td>
+        <td><span class="status-badge done">Done</span></td>
       </tr>
       <tr>
-        <td>M2 – M6</td>
-        <td>Lockstep 6507 cartridge build: territory, towns, camp, wire &amp; law, showdowns, <em>The Ghost Dispatch</em></td>
-        <td>Planned</td>
+        <td>M2 – M4</td>
+        <td>6507 cartridge: Western Title, Options (Scanlines/Flicker), Colour Map &amp; Trail Ride, Horizon Ride, 7 Towns, Wire &amp; Law</td>
+        <td><span class="status-badge done">Done</span></td>
+      </tr>
+      <tr>
+        <td>M5 – M6</td>
+        <td>High Noon Showdown kernel, People/Outlaw/Trail cards, 10 illustrated woodcut cut scenes, all 8 waypoints &amp; both endings</td>
+        <td><span class="status-badge done">Done</span></td>
       </tr>
       <tr>
         <td>M7</td>
-        <td>Numeric trail log, TIA sound, printed manual, playable browser ROM, real Atari 2600 verification</td>
-        <td>Planned</td>
+        <td>25-digit Trail Log + Port 2 SaveKey/AtariVox, TIA Western music &amp; SFX, Manual, Gazetteer, Hint Book &amp; playable web ROM</td>
+        <td><span class="status-badge done">Done</span></td>
       </tr>
     </tbody>
   </table>
@@ -235,16 +357,86 @@
   <p class="over">Michael Borck · RetroVerse Studios</p>
   <h2>Who Made This, and How</h2>
   <p>I have followed the Atari 2600 scene for years, mostly from the edges, and I am not an expert on this machine. The people who made the games credited above are.</p>
-  <p><em>Last Spur</em> is made with generative AI models. They drafted the specification and built this page under my direction, and the code, pictures and sound will be made the same way. I review, edit and approve the work. So far the game is a design; nothing has run on a console yet.</p>
-  <p><a href="https://github.com/retroverse-studios/last-spur/blob/main/AI-USE.md">How AI was used to make Last Spur</a> says which parts the models made and how the work is checked.</p>
+  <p><em>Last Spur</em> was built with generative AI models under my direction: they wrote the 6507 assembly, pixel art, woodcut cut scenes, TIA audio, reference model, manual, companion gazetteer, and this page. I chose the setting and mechanics, directed every milestone, played builds in Stella, and reviewed and approved the work, while cycle-exact automated tests checked 15,170 frames against the reference model.</p>
+  <p><a href="https://github.com/retroverse-studios/last-spur/blob/main/AI-USE.md">How AI was used to make Last Spur</a> details what generative AI models made, what I did, and how every milestone is checked.</p>
 </section>
 
 </main>
 
 <footer><div class="wrap">
-  <span>RetroVerse Studios · Michael Borck · 2026</span>
-  <span>Code: MIT · Docs &amp; Art: CC BY-NC-SA 4.0 · <a href="https://github.com/retroverse-studios/last-spur">github.com/retroverse-studios/last-spur</a></span>
+  <span>RetroVerse Studios · Michael Borck · 2026 · Browser emulator: <a href="https://github.com/6502ts/6502.ts">6502.ts</a> (MIT)</span>
+  <span>Code &amp; ROM: MIT · Docs &amp; Art: CC BY-NC-SA 4.0 · <a href="https://github.com/retroverse-studios/last-spur">github.com/retroverse-studios/last-spur</a></span>
 </div></footer>
+
+<script src="player/player.js"></script>
+<script>
+// 0. Embedded 6502.ts 3E Atari 2600 browser player
+(() => {
+  const screen = document.getElementById("screen");
+  const cover = document.getElementById("cover");
+  const power = document.getElementById("power");
+  const status = document.getElementById("status");
+  const reset = document.getElementById("reset");
+  const select = document.getElementById("select");
+  const sound = document.getElementById("sound");
+  if (!window.LongHaulPlayer) {
+    power.disabled = true;
+    status.textContent = "The emulator script did not load. Reload the page to try again.";
+    return;
+  }
+  const player = window.LongHaulPlayer.mount({
+    canvas: document.getElementById("tv"),
+    rom: "last-spur.bin",
+    worker: "player/worker.js",
+    keys: screen
+  });
+  power.addEventListener("click", () => {
+    power.disabled = true;
+    status.textContent = "Loading 64K 3E cartridge...";
+    player.start().then(() => {
+      cover.hidden = true;
+      reset.disabled = select.disabled = false;
+      screen.focus();
+    }).catch((e) => {
+      power.disabled = false;
+      status.textContent = "Emulator could not start: " + e.message;
+    });
+  });
+  function hold(button, set) {
+    let since = 0, isDown = false;
+    function down(e) { e.preventDefault(); if (!isDown) { isDown = true; since = Date.now(); set(true); } }
+    function up() {
+      if (!isDown) return;
+      isDown = false;
+      setTimeout(() => { set(false); }, Math.max(0, 100 - (Date.now() - since)));
+      screen.focus();
+    }
+    button.addEventListener("pointerdown", down);
+    button.addEventListener("pointerup", up);
+    button.addEventListener("pointerleave", up);
+    button.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") down(e); });
+    button.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") up(); });
+  }
+  hold(reset, player.reset);
+  hold(select, player.select);
+  let soundOn = true;
+  try { soundOn = localStorage.getItem("last-spur-sound") !== "off"; } catch (e) {}
+  function setSound(on) {
+    soundOn = on;
+    player.sound(on);
+    sound.textContent = on ? "Sound on" : "Sound off";
+    try { localStorage.setItem("last-spur-sound", on ? "on" : "off"); } catch (e) {}
+  }
+  setSound(soundOn);
+  sound.addEventListener("click", () => { setSound(!soundOn); if (cover.hidden) screen.focus(); });
+  screen.addEventListener("keydown", (e) => {
+    if ((e.key === "m" || e.key === "M") && !e.repeat) setSound(!soundOn);
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) e.preventDefault();
+  });
+  screen.addEventListener("click", () => { screen.focus(); });
+  window.addEventListener("resize", () => { player.resize(); });
+})();
+</script>
 
 <script>
 // 1. Simulated Atari 2600 NTSC horizon canvas (noon -> dusk -> night cycle)

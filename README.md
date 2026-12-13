@@ -17,13 +17,15 @@ An open-world Western for the **Atari 2600**. Ride a closing frontier across a t
 
 | File | What |
 | --- | --- |
-| [`MANUAL.md`](MANUAL.md) | **Instruction Manual** — controls, Horizon Ride + Territory Map navigation guide, the Wire Rule, Showdowns, and 25-digit Trail Log sheet (spoiler-free) |
+| [`MANUAL.md`](MANUAL.md) | **Instruction Manual** — controls, Horizon Ride + Territory Map navigation guide, the Wire Rule, Showdowns, SaveKey & 25-digit Trail Log sheet (spoiler-free) |
 | [`COMPANION-BOOK.md`](COMPANION-BOOK.md) | ***The Cinder Basin Gazetteer & Depot Ledger (1879)*** — spoiler-free in-world lore book covering all 7 towns, 8 copper spans, Open Range landmarks, and basin figures |
+| [`COMICS.md`](COMICS.md) | ***Tales of the Cinder Basin*** — 4-issue pack-in mini-comic series outline & Issue #1 script (*"The Tenth Pole"*), with subtle organic gameplay clues (spoiler-free) |
+| [`HINT-BOOK.md`](HINT-BOOK.md) | **Frontier Hint Book** — escalating spoiler warnings + progressive click-to-reveal hints & walkthrough (**contains spoilers**) |
 | [`rom/README.md`](rom/README.md) | 64K 3E cartridge build/test instructions, 10-room architecture, and slice/ZP budgets |
 | [`SPEC.md`](SPEC.md) | Specification: screens, territory, factions, the wire rule, travel, the mainline story, M0–M7 milestones. **Spoils the main story and its ending** |
 | [`PRIOR-ART.md`](PRIOR-ART.md) | Commercial open-world inspirations, classic & homebrew Atari 2600 precedents, and what we claim is new |
 | [`AI-USE.md`](AI-USE.md) | Which parts generative AI models made, what Michael did, and how the work is checked |
-| [`site/`](site/) | Coming-soon landing page, published to GitHub Pages |
+| [`site/`](site/) | Playable web site (embedded 6502.ts 3E emulator, real ROM screenshots, downloads), published to GitHub Pages |
 
 ## Related
 
