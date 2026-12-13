@@ -18,7 +18,7 @@
    - You can also switch between Scanlines and Flicker at any time from the in-game **Options** screen — no console switch required.
 
 ### In Your Browser
-Play the exact 64K 3E cartridge directly in your browser on the [Last Spur landing page](https://retroverse-studios.github.io/last-spur/) (click the TV screen, use Arrow keys + Space, and `SELECT`/`RESET` switches below the screen).
+Play the exact 64K 3E cartridge directly in your browser on the [Last Spur landing page](https://last-spur.retroverse.studio/) (click the TV screen, use Arrow keys + Space, and `SELECT`/`RESET` switches below the screen).
 
 ### In Stella (Emulator)
 ```bash
