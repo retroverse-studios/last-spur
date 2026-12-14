@@ -14,7 +14,11 @@ The models made the build fast because I did not have to write 6507 assembly, th
 
 Sid Meier is usually credited with saying that a game is a series of interesting decisions. The design leaned on that. A choice in *Last Spur* should cost something. Galloping is twice as fast and drinks your water. Cutting a telegraph wire buys you a day before the law hears of a crime, and the railroad's lineman mends it five days later. The ending asks you to splice the dead wire or pull its poles, and the game does not say which is right.
 
-<!-- TODO Michael: why a Western, and why the telegraph rule? One or two sentences in your words. -->
+I chose a Western because the Atari's colours suit a burnt sunset. The Western was one of several open-world ideas in the studio notebook, and it was the one that went ahead.
+
+I do not remember the moment the telegraph came up. The notes show where it fits. The pattern asks for one rule the player learns by living in the world, and a mystery that breaks that rule. In *Long Haul* the rule is that news travels at the speed of ships. On the frontier, news travelled by rider or by wire, so the same idea became the telegraph. The mystery is a cut wire that still sends.
+
+Working out what "open world" could mean on this console, across both games, is also where the book linked at the foot of this page came from.
 
 ## The design
 
