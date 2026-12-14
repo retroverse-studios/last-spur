@@ -25,6 +25,7 @@ An open-world Western for the **Atari 2600**. Ride a closing frontier across a t
 | [`SPEC.md`](SPEC.md) | Specification: screens, territory, factions, the wire rule, travel, the mainline story, M0–M7 milestones. **Spoils the main story and its ending** |
 | [`PRIOR-ART.md`](PRIOR-ART.md) | Commercial open-world inspirations, classic & homebrew Atari 2600 precedents, and what we claim is new |
 | [`AI-USE.md`](AI-USE.md) | Which parts generative AI models made, what Michael did, and how the work is checked |
+| [`MAKING-OF.md`](MAKING-OF.md) | The order things happened in: the design reviews, the options turned down, and what changed after playing each step |
 | [`site/`](site/) | Playable web site (embedded 6502.ts 3E emulator, real ROM screenshots, downloads), published to GitHub Pages |
 
 ## Related
