@@ -28,6 +28,10 @@ I chose the game and its setting, directed the work, and decided what went in: t
 
 The code, the pictures, the sound and the manual will be made the same way: by generative AI models under my direction. I will check them by playing the game in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600. I do not review code line by line; automated checks will do that job. Each will be listed here when it exists, with what the models did and what I did. The companion book will be listed here too.
 
+## The song
+
+*Pole Ten*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the companion book, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://github.com/retroverse-studios/third-voice/blob/main/MAKING-OF.md) is told in the Third Voice project, which keeps a song for each game.
+
 ## What AI did not make
 
 The tools the game will be built and run with were written by people: the [dasm](https://dasm-assembler.github.io/) assembler and the [Stella](https://stella-emu.github.io/) emulator. So were the games this one learns from, which are credited with their authors in [`PRIOR-ART.md`](PRIOR-ART.md). No code, text, names, maps or artwork is taken from any of them.
