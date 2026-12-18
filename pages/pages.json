@@ -1,0 +1,13 @@
+{
+  "repo": "https://github.com/retroverse-studios/last-spur",
+  "pages": [
+    { "from": "MANUAL.md", "to": "manual.html", "toc": 2, "pdf": true },
+    { "from": "COMPANION-BOOK.md", "to": "gazetteer.html", "toc": 2, "pdf": true },
+    { "from": "COMICS.md", "to": "comics.html", "toc": 2, "pdf": true },
+    { "from": "HINT-BOOK.md", "to": "hint-book.html", "toc": 2, "pdf": true },
+    { "from": "MAKING-OF.md", "to": "making-of.html", "toc": 2 },
+    { "from": "PRIOR-ART.md", "to": "prior-art.html", "toc": 2 },
+    { "from": "AI-USE.md", "to": "ai-use.html" },
+    { "from": "SPEC.md", "to": "spec.html", "toc": 2 }
+  ]
+}

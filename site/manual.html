@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAST SPUR — Instruction Manual · Last Spur</title>
+<meta name="description" content="For the Atari 2600 Video Computer System (64K 3E Bankswitched Cartridge) Pure 6507 · NTSC 262 Scanlines · 1 Player · Joystick Controller">
+<meta property="og:title" content="LAST SPUR — Instruction Manual · Last Spur">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#110b09">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Caveat:wght@500&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="page-manual">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">Last <span>Spur</span></a>
+  <nav>
+    <a href="./#play">Play Now</a>
+    <a href="manual.html">Manual</a>
+    <a href="gazetteer.html">Gazetteer</a>
+    <a href="comics.html">Comics</a>
+    <a href="hint-book.html">Hint Book</a>
+    <a href="making-of.html">How It Was Made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">Inside the Cartridge Box · <a href="./#books">All the Books</a></p>
+  <h1>LAST SPUR — Instruction Manual</h1>
+  <a class="pdf" href="manual.pdf" download>Download PDF</a>
+</div></header>
+
+<main class="wrap doc-wrap has-toc">
+  <nav class="toc" aria-label="Contents"><ol><li class="l2"><a href="#1-setting-up-your-cartridge">1. Setting Up Your Cartridge</a></li><li class="l2"><a href="#2-starting-out-title--options">2. Starting Out: Title &amp; Options</a></li><li class="l2"><a href="#3-riding-the-frontier-horizon-ride--territory-map">3. Riding the Frontier: Horizon Ride &amp; Territory Map</a></li><li class="l2"><a href="#4-supplies-alkali-and-collapse">4. Supplies, Alkali, and Collapse</a></li><li class="l2"><a href="#5-towns-gear-economy-and-rank">5. Towns, Gear, Economy, and Rank</a></li><li class="l2"><a href="#6-the-wire-rule--the-law">6. The Wire Rule &amp; The Law</a></li><li class="l2"><a href="#7-high-noon-showdowns">7. High Noon Showdowns</a></li><li class="l2"><a href="#8-camping-savekey-and-the-25-digit-trail-log">8. Camping, SaveKey, and The 25-Digit Trail Log</a></li><li class="l2"><a href="#9-further-reading-in-the-box">9. Further Reading in the Box</a></li></ol></nav>
+  <article class="doc">
+<p><strong>For the Atari 2600 Video Computer System (64K 3E Bankswitched Cartridge)</strong><br />
+<em>Pure 6507 · NTSC 262 Scanlines · 1 Player · Joystick Controller</em></p>
+<blockquote>
+<p><em>The Cinder Basin is sixteen miles wide in every direction and too wide to see at once. Ride by mesa and camp smoke, buy your water and horseflesh along the Iron Line, and remember the one law that holds from Redwater to the Salt Flats: word of what you do travels only as fast as a rider or an unbroken copper wire.</em></p>
+</blockquote>
+<hr />
+<h2 id="1-setting-up-your-cartridge">1. Setting Up Your Cartridge</h2>
+<h3 id="on-real-hardware-atari-2600--7800-with-harmony-unocart-or-3e-cartridge">On Real Hardware (Atari 2600 / 7800 with Harmony, UnoCart, or 3E Cartridge)</h3>
+<ol type="1">
+<li>Plug one Atari Joystick into the <strong>Left Controller Port</strong>.</li>
+<li>Insert the cartridge (or load <code>lastspur.bin</code> with <strong>3E bankswitching</strong> enabled).</li>
+<li>Set the <strong>Left Difficulty Switch</strong>:
+<ul>
+<li><strong>B (Default):</strong> <strong>Scanlines mode</strong> for 96×80 parchment screens (sharp, steady, zero flicker on any TV or modern LCD).</li>
+<li><strong>A:</strong> <strong>30 Hz Flicker mode</strong> for 96×80 parchment screens (higher perceived vertical density on CRT televisions).</li>
+<li>You can also switch between Scanlines and Flicker at any time from the in-game <strong>Options</strong> screen — no console switch required.</li>
+</ul></li>
+</ol>
+<h3 id="in-your-browser">In Your Browser</h3>
+<p>Play the exact 64K 3E cartridge directly in your browser on the <a href="https://last-spur.retroverse.studio/">Last Spur landing page</a> (click the TV screen, use Arrow keys + Space, and <code>SELECT</code>/<code>RESET</code> switches below the screen).</p>
+<h3 id="in-stella-emulator">In Stella (Emulator)</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">stella</span> <span class="at">-type</span> 3E <span class="at">-rc</span> savekey build/lastspur.bin</span></code></pre></div>
+<p>Pass <code>-type 3E</code> so Stella enables the cartridge's 3E RAM banks, and optionally <code>-rc savekey</code> to plug an emulated <strong>SaveKey</strong> into Port 2 for one-press full saves.</p>
+<h3 id="console-switches">Console Switches</h3>
+<table>
+<thead>
+<tr>
+<th>Switch</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Game Reset</strong></td>
+<td>Return to the Western Title Screen from any room</td>
+</tr>
+<tr>
+<td><strong>Game Select</strong></td>
+<td>Open <strong>Options</strong> (from Title), open the <strong>Territory Map</strong> (from Horizon Ride or Town Street), cycle <strong>Map Overlays</strong> (<code>TERRAIN</code> → <code>WIRE</code> → <code>WATER</code>), or step back from menus &amp; cards</td>
+</tr>
+<tr>
+<td><strong>Left Difficulty</strong></td>
+<td>Live toggle between <strong>Scanlines (B)</strong> and <strong>30 Hz Flicker (A)</strong> on all 96×80 screens</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-starting-out-title--options">2. Starting Out: Title &amp; Options</h2>
+<h3 id="western-title-screen">Western Title Screen</h3>
+<ul>
+<li><strong>Up / Down:</strong> Choose <strong><code>&gt; SET OUT</code></strong> or <strong><code>&gt; OPTIONS</code></strong>.</li>
+<li><strong>Fire:</strong> Begin your ride in Redwater (<code>SET OUT</code>), or open the <strong>Options &amp; Seed</strong> screen (<code>OPTIONS</code>).</li>
+<li><strong>Select:</strong> Jump straight to <strong>Options</strong>.</li>
+</ul>
+<h3 id="options--seed-screen">Options &amp; Seed Screen</h3>
+<p>You can open Options from the Title Screen <em>or</em> mid-journey via the <strong>Camp &amp; Trail Log</strong> menu (press <strong>Down</strong> twice while camping).</p>
+<table>
+<thead>
+<tr>
+<th>Menu Item</th>
+<th>Controls &amp; What It Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>SEED: XXXX</code></strong></td>
+<td><strong>Left / Right</strong> steps the 16-bit territory seed (<code>1879</code> default); <strong>Fire</strong> rolls a fresh random seed. Each seed reshapes the prairie, canyons, pine ridges, creeks, springs, and hazards across the 16×16 Cinder Basin while keeping the seven Iron Line towns and twenty-four hand-written landmarks in their true positions.</td>
+</tr>
+<tr>
+<td><strong><code>DISP: SCANLINES / FLICKER</code></strong></td>
+<td><strong>Left / Right</strong> or <strong>Fire</strong> switches the 96×80 parchment display mode live right in front of you.</td>
+</tr>
+<tr>
+<td><strong><code>NEW GAME</code></strong></td>
+<td><strong>Fire</strong> starts a fresh frontier journey at Redwater (<code>H-13</code>) with the chosen seed.</td>
+</tr>
+<tr>
+<td><strong><code>BACK TO TITLE</code> / <code>RESUME GAME</code></strong></td>
+<td>Returns to the Title Screen before a game starts, or <strong><code>RESUME GAME</code></strong> jumps straight back into your saddle when a journey is already underway.</td>
+</tr>
+<tr>
+<td><strong><code>LOAD: TRAIL LOG &lt;L/R&gt;</code></strong></td>
+<td><strong>Left / Right</strong> toggles between <strong><code>TRAIL LOG</code></strong> (25-digit numeric password) and <strong><code>SAVEKEY</code></strong> (Port 2 SaveKey / AtariVox EEPROM); <strong>Fire</strong> opens the loader.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="your-first-ten-minutes-in-redwater">Your First Ten Minutes in Redwater</h3>
+<ol type="1">
+<li>From the Horizon Ride at <code>H-13 REDWATR</code>, press <strong>Fire</strong> to ride into <strong>Redwater Town Street</strong>.</li>
+<li>Ride to the <strong>Telegraph Depot</strong>, press <strong>Fire</strong> to hitch your horse, then press <strong>Up</strong> to step inside — Clara Vance's brass sounder has something odd tapping in from the dead northern spur.</li>
+<li>Visit the <strong>Saloon</strong> for a paying Courier Delivery or a frontier rumor, and stop by the <strong>Livery</strong> whenever you have cash for a larger <strong>Canteen</strong>, stronger <strong>Horse</strong>, or <strong>Tools</strong>.</li>
+<li>Whenever you head into uncharted country, press <strong>Select</strong> to open the <strong>Territory Map</strong>, point the cursor in the direction you want to go, press <strong>Fire</strong> (<code>F:BACK</code>) to auto-face that way, and hold <strong>Up</strong> on the Horizon Ride.</li>
+</ol>
+<hr />
+<h2 id="3-riding-the-frontier-horizon-ride--territory-map">3. Riding the Frontier: Horizon Ride &amp; Territory Map</h2>
+<p><em>Last Spur</em> pairs two complementary views of the Cinder Basin: the <strong>Horizon Ride</strong> (looking out over your horse's ears) and the <strong>Territory Map</strong> (an overhead survey chart where <strong>North is always at the top</strong>).</p>
+<h3 id="horizon-ride-controls">Horizon Ride Controls</h3>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Left / Right</strong></td>
+<td>Smoothly pan your view 360° around the horizon. As you turn, the 48-pixel gold banner flashes your active cardinal heading: <strong><code>HEAD: NORTH</code></strong>, <strong><code>HEAD: EAST</code></strong>, <strong><code>HEAD: SOUTH</code></strong>, or <strong><code>HEAD: WEST</code></strong>.</td>
+</tr>
+<tr>
+<td><strong>Up</strong></td>
+<td>Ride forward into the next sector along the direction you are facing (breaks camp automatically if you are camped).</td>
+</tr>
+<tr>
+<td><strong>Down</strong></td>
+<td><strong>Make Camp</strong> until dawn anywhere in the basin. Press <strong>Down</strong> a second time while camped to open the <strong>Camp &amp; Trail Log</strong> menu (Save Trail Log, Options, or Break Camp).</td>
+</tr>
+<tr>
+<td><strong>Fire</strong></td>
+<td>When standing in a town, rides into <strong>Town Street</strong> (the banner alternates between the town name and <strong><code>FIRE: TOWN!</code></strong>). At a landmark or outlaw camp, investigates the site. On open trail, makes or breaks camp.</td>
+</tr>
+<tr>
+<td><strong>Select</strong></td>
+<td>Open the <strong>Colour Territory Map</strong>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="reading-the-horizon-ride-instruments">Reading the Horizon Ride Instruments</h3>
+<p>Just below your horse sit three live frontier gauges:</p>
+<ol type="1">
+<li><strong>Top Compass Strip (<code>S  W  N  E</code>):</strong> A bright sliding needle shows the exact bearing you are facing against the four cardinal letters. Keep the needle centred under <strong><code>N</code></strong> to ride due North toward the Salt Reach, <strong><code>E</code></strong> for East, <strong><code>S</code></strong> for South, or <strong><code>W</code></strong> for West.</li>
+<li><strong>Left Cyan Bar (Water):</strong> Your canteen level. Drops by 1 on normal ground and by 2 on scorching alkali flats. Refills automatically whenever you cross a creek, spring, or town well.</li>
+<li><strong>Right Gold Bar (Stamina):</strong> Your horse's stamina. Drops faster at night and on alkali flats. Make Camp (<code>Down</code>) or rest at a Saloon/Livery to recover full stamina at dawn.</li>
+<li><strong>Bottom Gold Banner:</strong> Displays your grid coordinate (<code>A-1</code> through <code>P-16</code>) and landmark or biome name, switching briefly to heading (<code>HEAD: WEST</code>), town entry prompts (<code>FIRE: TOWN!</code>), or camp/water alerts (<code>CAMPED DAWN</code>, <code>CANTEEN FULL</code>).</li>
+</ol>
+<h3 id="navigating-with-the-territory-map-north-is-always-up">Navigating With the Territory Map (North Is Always Up)</h3>
+<p>Press <strong>Select</strong> from Horizon Ride or Town Street to unroll the <strong>16×16 Colour Territory Map</strong> (<code>A-1</code> in the northwest corner to <code>P-16</code> in the southeast). Four regional colour bands run top to bottom:</p>
+<ul>
+<li><strong>Bone-White (Rows 1–4):</strong> The <strong>Salt Reach</strong> — waterless alkali desert.</li>
+<li><strong>Terracotta (Rows 5–7):</strong> The <strong>Northern Badlands</strong>.</li>
+<li><strong>Sandstone (Rows 8–12):</strong> The <strong>Open Range</strong>.</li>
+<li><strong>Deep Earth (Rows 13–16):</strong> The settled <strong>Iron Line</strong>.</li>
+</ul>
+<p>A blinking <strong>crimson/white pip</strong> marks your current sector. Move the <strong>white hollow cursor frame</strong> with the joystick; the top banner names the sector under the cursor, and <strong>Select</strong> cycles through three map overlays:</p>
+<ul>
+<li><strong><code>TERR</code> (Terrain):</strong> Gold known landmarks, sage-tan charted trails, and the northern Dead Line.</li>
+<li><strong><code>WIRE</code> (Telegraph):</strong> Ivory rail/stage towns, all <strong>8 copper telegraph spans</strong> (<code>8/8 OK</code> updates live as spans are cut or mended), and active off-wire <strong>Witness Riders</strong>.</li>
+<li><strong><code>WATR</code> (Water):</strong> Town wells, charted creeks, and sweet-water springs in bright cyan.</li>
+</ul>
+<h3 id="what-the-maps-fire-prompt-means">What the Map's Fire Prompt Means</h3>
+<p>The bottom banner always tells you exactly what <strong>Fire</strong> will do for the square under your cursor:</p>
+<table>
+<thead>
+<tr>
+<th>Prompt</th>
+<th>When It Appears</th>
+<th>What Pressing Fire Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>F:RIDE</code></strong></td>
+<td>Cursor is on a known town or charted sector and you have enough water (&gt; 2) and stamina (&gt; 3).</td>
+<td>Starts an animated <strong>Trail Ride</strong> across the map to that square! Time, water, and stamina pass in full; if supplies run low or trouble intercepts you, your horse halts safely along the way.</td>
+</tr>
+<tr>
+<td><strong><code>F:TOWN</code></strong></td>
+<td>Cursor is on the Iron Line town where you are currently standing.</td>
+<td>Rides directly onto that town's <strong>Town Street</strong>.</td>
+</tr>
+<tr>
+<td><strong><code>F:CAMP</code></strong></td>
+<td>Cursor is on a reachable town/charted sector, <em>but</em> your water or stamina is too low to make the ride.</td>
+<td>Makes camp right where you are until dawn so you wake rested and ready to ride.</td>
+</tr>
+<tr>
+<td><strong><code>F:BACK</code></strong></td>
+<td>Cursor is on uncharted ground (or your own open-trail square).</td>
+<td>Returns to <strong>Horizon Ride</strong> — and <strong>automatically turns your horse to face the cardinal direction of the cursor!</strong> To ride two zones West into unexplored country, simply point the map cursor West of your blinking marker, press Fire (<code>F:BACK</code>), and hold <strong>Up</strong> on the Horizon Ride.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-supplies-alkali-and-collapse">4. Supplies, Alkali, and Collapse</h2>
+<ul>
+<li><strong>Normal Ground (Prairie, Canyon, Pine):</strong> Costs <strong>2 ticks</strong> of time (24 ticks = 1 full day/night), <strong>1 Water</strong>, and <strong>1 Stamina</strong> (2 at night).</li>
+<li><strong>Alkali Flats &amp; The Salt Reach:</strong> Halves your riding speed and costs <strong>4 ticks</strong>, <strong>2 Water</strong>, and <strong>3 Stamina</strong> (4 at night). Never ride deep into the northern Salt Reach without an upgraded <strong>Horse</strong> and <strong>Canteen</strong>!</li>
+<li><strong>Dehydration or Exhaustion Collapse:</strong> If you run out of water or stamina on alkali ground, you collapse in the dust and wake the next morning at the nearest Iron Line town doctor — <strong>-$25 poorer</strong> with the day lost, but rested and watered.</li>
+</ul>
+<hr />
+<h2 id="5-towns-gear-economy-and-rank">5. Towns, Gear, Economy, and Rank</h2>
+<p>Ride into any of the seven Iron Line towns (<code>Redwater</code>, <code>East Spur Depot</code>, <code>Ironbridge</code>, <code>Cinder Flat</code>, <code>Copper Creek</code>, <code>Brimstone</code>, <code>Bitter Springs</code>) and explore <strong>Town Street</strong>:</p>
+<ul>
+<li><strong>Left / Right:</strong> Ride your horse or walk along the boardwalk. Ride off either edge of town to return to the Horizon Ride.</li>
+<li><strong>Fire:</strong> Dismount and hitch your horse, or remount when standing beside your horse.</li>
+<li><strong>Up (on foot in front of a lit doorway):</strong> Step inside the <strong>Saloon</strong>, <strong>Telegraph Depot</strong>, <strong>Sheriff's Office</strong>, or <strong>Livery &amp; Store</strong>.</li>
+</ul>
+<h3 id="what-each-building-offers">What Each Building Offers</h3>
+<ul>
+<li><strong>Saloon:</strong> Take paying <strong>Courier Deliveries</strong> between towns (<code>+$30 + distance × $4</code>, <code>+16 XP</code>, <code>+1 Iron Rep</code>), <strong>Rest until Dawn</strong> for free, pull a risky <strong>Outlaw Heist</strong> (<code>+$45</code>, <code>+12 XP</code>, <code>+1 Range Rep</code> — but the local telegraph wire immediately heats up!), or <strong>Talk</strong> (<code>Left/Right</code> cycles <strong><code>MARSHAL</code></strong>, <strong><code>RUMOR</code></strong>, and <strong><code>OUTLAW</code></strong> cards for contracts, chart reveals, and purse duels).</li>
+<li><strong>Telegraph Depot:</strong> Buy a <strong><code>$15</code> Rail Ticket</strong> between the four railhead towns (<code>Redwater</code>, <code>East Spur</code>, <code>Ironbridge</code>, <code>Cinder Flat</code>), inspect and <strong>Cut / Mend</strong> any telegraph wire span touching this town, or check the telegraph sounder when a strange dispatch clicks through.</li>
+<li><strong>Sheriff's Office:</strong> Read your local town heat (<code>TWN</code>), wider wire heat (<code>WIRE</code>), range heat (<code>R</code>), faction standing (<code>REP I/R</code>), and active Witness Riders (<code>WIT</code>), or pay a <strong><code>$30</code> Bounty Fine</strong> to clear your name along the Iron Line.</li>
+<li><strong>Livery &amp; Store:</strong> Upgrade your outfit:
+<ul>
+<li><strong>Horses:</strong> Tier 1 (<code>$60</code>, 12 Stamina), Tier 2 (<code>$140</code>, 16 Stamina — can outrun trail ambushes!), Tier 3 (<code>$260</code>, 20 Stamina — requires <strong>Rank 2: Gun</strong>).</li>
+<li><strong>Canteens:</strong> Tier 1 (<code>$35</code>, 7 Water), Tier 2 (<code>$85</code>, 11 Water), Tier 3 (<code>$160</code>, 16 Water).</li>
+<li><strong>Tools</strong> (cycle with <strong>Left / Right</strong>):
+<ul>
+<li><strong>Wire Cutters (<code>$40</code>):</strong> Cut any live telegraph span at a Depot (<code>5-day</code> Syndicate repair window).</li>
+<li><strong>Splicer Kit (<code>$55</code>):</strong> Mend downed telegraph spans for <strong><code>+$25</code> &amp; <code>+10 XP</code></strong>, and tap dead wires in the field.</li>
+<li><strong>Field Glasses (<code>$65</code>):</strong> Spot distant trails and read buried survey relays.</li>
+<li><strong>Heavy Iron (<code>$110</code>):</strong> Grants a <strong>+6 frame</strong> draw-window advantage in every Quick-Draw Showdown.</li>
+</ul></li>
+</ul></li>
+</ul>
+<h3 id="frontier-ranks">Frontier Ranks</h3>
+<p>Earning XP from deliveries, rumors, showdowns, wire work, and discoveries raises your Rank (and adds <strong>+2 frames per Rank</strong> to your Showdown reaction window):</p>
+<table>
+<thead>
+<tr>
+<th>Rank</th>
+<th>Title</th>
+<th>XP Required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><strong>Drifter</strong></td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td><strong>Hand</strong></td>
+<td>20</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Gun</strong></td>
+<td>55 <em>(unlocks Tier 3 Horse &amp; free Ambush Parley)</em></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Name</strong></td>
+<td>110</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Legend</strong></td>
+<td>180</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-the-wire-rule--the-law">6. The Wire Rule &amp; The Law</h2>
+<p>News in the Cinder Basin never travels by magic:</p>
+<ul>
+<li><strong>On the Wire:</strong> Commit a crime in a town with live telegraph lines and the wire carries your wanted notice to <strong>every town connected to that live circuit</strong>. Notice the overhead copper wire running across the sky on Town Street — if you sever all spans touching a town, that wire literally disappears from the sky!</li>
+<li><strong>Cutting &amp; Mending Spans:</strong> With <strong>Wire Cutters</strong>, you can snip a bridge span (like <code>Redwater – East Spur</code>) to split the basin into two separate circuits before pulling a job. Syndicate linemen automatically repair cut spans <strong>5 days</strong> later. With a <strong>Splicer Kit</strong>, you can mend any cut span for <code>$25</code> and Iron Line standing.</li>
+<li><strong>The Wire Beats the Train:</strong> Boarding a rail train while wanted in the destination town triggers a platform deputy check on arrival: pay the <strong><code>$30</code> fine</strong> on the spot, or face a live <strong>Bounty Showdown</strong> if you come up short.</li>
+<li><strong>Off the Wire (Witness Riders):</strong> Trouble out in the Open Range spawns a physical <strong>Witness Rider</strong> (visible as a moving pip on the <code>WIRE</code> map overlay) galloping toward the nearest town depot. Once a witness reaches town (or settles while you sleep at camp), the depot taps your heat onto the live wire.</li>
+<li><strong>Cooling Heat Off the Wire:</strong> Visit an <strong>Outlaw Camp</strong> (such as Dry Well Canyon at <code>K-8</code> or Red Jack's Roost at <code>N-6</code>) and pay <strong><code>$35</code> (<code>COOL BOUNTY</code>)</strong> to swap coats and mounts, wiping both wire and range heat clean.</li>
+</ul>
+<hr />
+<h2 id="7-high-noon-showdowns">7. High Noon Showdowns</h2>
+<p>When iron is drawn — in a Saloon contract, trail ambush, bounty intercept, or outlaw duel — the screen shifts to a 192-line <strong>High Noon Showdown</strong>:</p>
+<ol type="1">
+<li>Press <strong>Fire</strong> to step into the standoff (<code>HOLD STEADY</code>).</li>
+<li><strong>Listen and watch closely:</strong> The desert wind blows and the heartbeat quickens. Your opponent may <strong>bluff</strong> (a brief shoulder shift with a faint rustle — do <strong>NOT</strong> shoot!).</li>
+<li>Wait for the <strong>true draw tell</strong>: your opponent drops into a deep crouch, eyes gleaming bright, with a <strong>metallic steel glint</strong> at the holster and a sharp hammer-click.</li>
+<li>Pull <strong>Fire</strong> the instant you see the real draw!
+<ul>
+<li><strong><code>LIGHTNING!</code>:</strong> Blistering draw — awards full purse plus a speed bonus and extra XP.</li>
+<li><strong><code>CLEAN DRAW!</code>:</strong> Solid win — awards standard purse and XP.</li>
+<li><strong><code>SHOT FIRST!</code>:</strong> You drew before the opponent went for iron — dishonourable win that reports a wire crime across the Iron Line!</li>
+<li><strong><code>TOO SLOW...</code>:</strong> You took lead — you collapse to the nearest town doctor (<code>-$25</code>, next dawn).</li>
+</ul></li>
+</ol>
+<hr />
+<h2 id="8-camping-savekey-and-the-25-digit-trail-log">8. Camping, SaveKey, and The 25-Digit Trail Log</h2>
+<p><em>Last Spur</em> supports <strong>two</strong> real-console save systems — both triggered while camped at dawn:</p>
+<h3 id="option-a-savekey--atarivox-full-128-byte-binary-save-port-2">Option A: SaveKey / AtariVox (Full 128-Byte Binary Save, Port 2)</h3>
+<p>If you have a physical <strong>SaveKey</strong> or <strong>AtariVox+</strong> plugged into Controller Port 2 (or run Stella with <code>-rc savekey</code>):</p>
+<ul>
+<li><strong>Save:</strong> In Horizon Ride, press <strong>Down</strong> twice to open <strong>Camp &amp; Trail Log</strong>, select <strong><code>&gt; SAVE TO SAVEKEY (P2)</code></strong>, and press <strong>Fire</strong>. Saves your <strong>entire</strong> 128-byte state (<code>$3000</code>–<code>$307F</code> scratchpad with <code>"LSP1"</code> signature + checksum) — preserving your <strong>full charted Territory Map</strong>, all 24 discovered landmarks, exact cash, exact day, exact XP, repair timers, per-town heats, and active delivery job!</li>
+<li><strong>Load:</strong> Open <strong>Options</strong>, highlight <strong><code>LOAD: TRAIL LOG &lt;L/R&gt;</code></strong>, push <strong>Right</strong> to switch to <strong><code>LOAD: SAVEKEY   &lt;L/R&gt;</code></strong>, and press <strong>Fire</strong>.</li>
+<li>If no SaveKey is plugged into Port 2, the game safely reports <strong><code>NO SAVEKEY FOUND!</code></strong> and leaves your session untouched.</li>
+</ul>
+<h3 id="option-b-25-digit-trail-log-password-works-on-every-console">Option B: 25-Digit Trail Log Password (Works on Every Console)</h3>
+<p>The Atari 2600 has no built-in battery save, so when playing without a SaveKey, <em>Last Spur</em> provides an <strong>80-bit, 25-digit numeric Trail Log</strong> (<code>5 groups of 5 digits</code>) that works on every bare console and emulator.</p>
+<h3 id="saving-your-trail-log">Saving Your Trail Log</h3>
+<ol type="1">
+<li>Anywhere on the Horizon Ride, press <strong>Down</strong> to <strong>Make Camp</strong> until dawn.</li>
+<li>Press <strong>Down</strong> a second time while camped to open the <strong>Camp &amp; Trail Log</strong> menu.</li>
+<li>Choose <strong><code>&gt; SAVE TRAIL LOG (CODE)</code></strong> and press <strong>Fire</strong>.</li>
+<li>Write down the <strong>five groups of five digits</strong> (e.g., <code>03149 13166 19122 84168 98452</code>) in your Trail Log Sheet below. Press <strong>Fire</strong> or <strong>Select</strong> to return to camp.</li>
+</ol>
+<h3 id="loading-a-saved-trail-log">Loading a Saved Trail Log</h3>
+<ol type="1">
+<li>Open <strong>Options</strong> from the Title Screen (or from Camp) and select <strong><code>&gt; LOAD: TRAIL LOG &lt;L/R&gt;</code></strong>.</li>
+<li>Use <strong>Left / Right</strong> to move the <code>^</code> caret across positions <code>01/25</code> through <code>25/25</code>, and <strong>Up / Down</strong> to dial each digit <code>0</code>–<code>9</code>.</li>
+<li>Press <strong>Fire</strong> to verify the built-in checksum and restore your expedition. If a single digit was miscopied, <strong><code>INVALID LOG CODE!</code></strong> warns you so you can fix the typo without losing your entries.</li>
+<li>When accepted, you wake <strong>rested and watered at dawn</strong> at your saved camp with your seed, position, day, cash (to the nearest <code>$10</code>), horse, canteen, tools, story stage, intact telegraph spans, rank, faction reputations, wire/range heat, and side-story progress intact.</li>
+</ol>
+<h3 id="printable-trail-log-sheet">Printable Trail Log Sheet</h3>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Camp / Notes</th>
+<th>Group 1</th>
+<th>Group 2</th>
+<th>Group 3</th>
+<th>Group 4</th>
+<th>Group 5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+<td><code>_____</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="9-further-reading-in-the-box">9. Further Reading in the Box</h2>
+<ul>
+<li><strong><a href="gazetteer.html">The Cinder Basin Gazetteer &amp; Depot Ledger (<code>COMPANION-BOOK.md</code>)</a></strong> — Clara Vance's spoiler-free in-world lore book covering all seven towns, eight copper spans, and Open Range landmarks.</li>
+<li><strong><a href="comics.html">Tales of the Cinder Basin (<code>COMICS.md</code>)</a></strong> — Vintage pack-in mini-comic series outline &amp; Issue #1 script (<em>"The Tenth Pole"</em>), packed with subtle frontier clues and zero story spoilers.</li>
+<li><strong><a href="hint-book.html">The Frontier Hint Book (<code>HINT-BOOK.md</code>)</a></strong> — Progressive click-to-reveal hints and full walkthrough (<strong>spoilers ahead!</strong> — guarded by three stern frontier warnings).</li>
+</ul>
+<hr />
+<p><em>Licensed under CC BY-NC-SA 4.0 (see <code>LICENSE-DOCS</code>).</em></p>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  <span>RetroVerse Studios · Michael Borck · 2026 · Made with the help of generative AI models: <a href="ai-use.html">how</a></span>
+  <span>Docs &amp; Art: CC BY-NC-SA 4.0 · This page is made from <code>MANUAL.md</code> in the <a href="https://github.com/retroverse-studios/last-spur">repository</a></span>
+</div></footer>
+
+</body>
+</html>

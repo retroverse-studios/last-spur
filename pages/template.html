@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{plainTitle}} · Last Spur</title>
+<meta name="description" content="{{description}}">
+<meta property="og:title" content="{{plainTitle}} · Last Spur">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#110b09">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Caveat:wght@500&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="page-{{name}}">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">Last <span>Spur</span></a>
+  <nav>
+    <a href="./#play">Play Now</a>
+    <a href="manual.html">Manual</a>
+    <a href="gazetteer.html">Gazetteer</a>
+    <a href="comics.html">Comics</a>
+    <a href="hint-book.html">Hint Book</a>
+    <a href="making-of.html">How It Was Made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">Inside the Cartridge Box · <a href="./#books">All the Books</a></p>
+  <h1>{{title}}</h1>
+  {{pdf}}
+</div></header>
+
+<main class="wrap doc-wrap{{tocClass}}">
+  {{toc}}
+  <article class="doc">
+{{content}}
+  </article>
+</main>
+
+<footer><div class="wrap">
+  <span>RetroVerse Studios · Michael Borck · 2026 · Made with the help of generative AI models: <a href="ai-use.html">how</a></span>
+  <span>Docs &amp; Art: CC BY-NC-SA 4.0 · This page is made from <code>{{from}}</code> in the <a href="{{repo}}">repository</a></span>
+</div></footer>
+
+</body>
+</html>

@@ -26,7 +26,8 @@ An open-world Western for the **Atari 2600**. Ride a closing frontier across a t
 | [`PRIOR-ART.md`](PRIOR-ART.md) | Commercial open-world inspirations, classic & homebrew Atari 2600 precedents, and what we claim is new |
 | [`AI-USE.md`](AI-USE.md) | Which parts generative AI models made, what Michael did, and how the work is checked |
 | [`MAKING-OF.md`](MAKING-OF.md) | The order things happened in: the design reviews, the options turned down, and what changed after playing each step |
-| [`site/`](site/) | Playable web site (embedded 6502.ts 3E emulator, real ROM screenshots, downloads), published to GitHub Pages |
+| [`site/`](site/) | Playable web site (embedded 6502.ts 3E emulator, real ROM screenshots, downloads, and the books as pages and PDFs), published to GitHub Pages |
+| [`pages/`](pages/) | Which documents become pages of the site, and their template. `node ../landing-kit/pages.mjs` remakes them from the [landing kit](https://github.com/retroverse-studios/landing-kit) |
 
 ## Related
 

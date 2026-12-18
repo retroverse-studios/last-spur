@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How AI was used to make Last Spur · Last Spur</title>
+<meta name="description" content="Some people in the Atari 2600 scene would rather not play or support games made with AI. This page is here so they can decide with the facts in front of them. It will be updated as the game is built.">
+<meta property="og:title" content="How AI was used to make Last Spur · Last Spur">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#110b09">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Caveat:wght@500&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="page-ai-use">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">Last <span>Spur</span></a>
+  <nav>
+    <a href="./#play">Play Now</a>
+    <a href="manual.html">Manual</a>
+    <a href="gazetteer.html">Gazetteer</a>
+    <a href="comics.html">Comics</a>
+    <a href="hint-book.html">Hint Book</a>
+    <a href="making-of.html">How It Was Made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">Inside the Cartridge Box · <a href="./#books">All the Books</a></p>
+  <h1>How AI was used to make Last Spur</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap">
+  
+  <article class="doc">
+<p>Some people in the Atari 2600 scene would rather not play or support games made with AI. This page is here so they can decide with the facts in front of them. It will be updated as the game is built.</p>
+<h2 id="where-the-project-is">Where the project is</h2>
+<p><em>Last Spur</em> is complete across milestones <strong>M0–M7</strong>: a reviewed specification, a list of prior art, a coming-soon web page, a vendored copy of <code>atari-lab-kit</code> in <a href="https://github.com/retroverse-studios/last-spur/tree/main/kit"><code>kit/</code></a>, all three M0 colour-kernel test ROMs (<a href="https://github.com/retroverse-studios/last-spur/tree/main/m0/ride"><code>m0/ride/</code></a>, <a href="https://github.com/retroverse-studios/last-spur/tree/main/m0/street"><code>m0/street/</code></a>, <a href="https://github.com/retroverse-studios/last-spur/tree/main/m0/showdown"><code>m0/showdown/</code></a>), the complete <strong>M1 Python reference model</strong> in <a href="https://github.com/retroverse-studios/last-spur/tree/main/model"><code>model/</code></a>, the <strong>complete 64K 3E game cartridge</strong> in <a href="https://github.com/retroverse-studios/last-spur/tree/main/rom"><code>rom/</code></a> (all <strong>10 rooms</strong> playable start-to-finish, including the 80-bit / 25-digit Trail Log password save &amp; restore and TIA Western music/SFX), the spoiler-free player manual (<a href="manual.html"><code>MANUAL.md</code></a>), and the in-world companion lore book (<a href="gazetteer.html"><code>COMPANION-BOOK.md</code></a>). Real-hardware playtesting on Harmony / UnoCart / Atari 2600 continues alongside browser play.</p>
+<h2 id="what-generative-ai-models-did">What generative AI models did</h2>
+<ul>
+<li>Drafted the specification (<a href="spec.html"><code>SPEC.md</code></a>), the prior-art list (<a href="prior-art.html"><code>PRIOR-ART.md</code></a>) and the README.</li>
+<li>Proposed many of the spec's details, among them the travel speeds, the length of a day, how the dead wire is made to talk, and the 80-bit trail log.</li>
+<li>Reviewed the spec for holes and contradictions, and wrote the fixes.</li>
+<li>Built the web page in <a href="https://github.com/retroverse-studios/last-spur/tree/main/site"><code>site/</code></a>, including the moving horizon at the top. That horizon is a drawing made in the browser. It is not captured from a ROM. Also the template that turns the manual, the gazetteer, the comics, the hint book and the other documents here into pages of the site, each with a PDF where it is worth keeping, using the studio's <a href="https://github.com/retroverse-studios/landing-kit">landing kit</a>.</li>
+<li>Wrote the 6507 assembly, lookup tables, pixel art, TIA sound effects (M0-3 wind, heartbeat, draw snap, gunshot), headless cycle-exact tests, TIA frame capture scripts, and documentation for all three M0 test ROMs (<a href="https://github.com/retroverse-studios/last-spur/tree/main/m0/ride"><code>m0/ride/</code></a>, <a href="https://github.com/retroverse-studios/last-spur/tree/main/m0/street"><code>m0/street/</code></a>, <a href="https://github.com/retroverse-studios/last-spur/tree/main/m0/showdown"><code>m0/showdown/</code></a>).</li>
+<li>Wrote the M1 Python reference model, 80-bit / 25-digit trail log codec, automated Story and Free-Roam riders, and 500-seed test suite in <a href="https://github.com/retroverse-studios/last-spur/tree/main/model"><code>model/</code></a>.</li>
+<li>Wrote the M2–M7 64K 3E cartridge ROM (<a href="https://github.com/retroverse-studios/last-spur/tree/main/rom"><code>rom/</code></a>): dual-mode 192-line colour + warm-parchment 96×80 fixed slice, table &amp; woodcut artwork generators reading directly from <code>model/</code>, 6507 Galois LFSR and Cinder Basin engine (travel, alkali collapse, Trail Ride, cash/XP), full-colour 192-line Western Title screen, 96×80 Options &amp; Seed screen (Scanlines/Flicker toggle, <code>RESUME GAME</code>, <code>LOAD TRAIL LOG</code>), 192-line Colour Playfield Territory Map (4 regional bands, Terrain/Wire/Water overlays with live cut spans &amp; witness pips, blinking player marker, dual 48-pixel banners, animated Trail Ride &amp; <code>F:CAMP</code>), full-192-line Horizon Ride kernel (<code>S W N E</code> compass header), 192-line Colour Town Street kernel (dismount/hitch, lit doorways, live day/sunset/night sky, Depot Morse lamp, live/dead overhead copper wire), 96×80 Town Building Interiors (Livery upgrades, Depot <code>$15</code> Rail travel, Wire Spurs Cut/Mend &amp; Ghost Dispatch trigger, Saloon Talk/Heist/Deliveries, Sheriff local town heat/witness HUD), pure-6507 Wire &amp; Law engine (<code>SL_WIRE</code>), 192-line High Noon Showdown kernel with 2-channel TIA audio (<code>SL_SHOW</code>, <code>SL_SHOW_LOGIC</code>), 96×80 People/Faction/Outlaw Camp/Camp Menu/Trail Card engine (<code>SL_CARD</code>, <code>SL_CARD_TXT</code>), 96×80 Illustrated Cut Scene Theater with 10 bespoke 96×48 woodcut illustrations, living animated details, TIA Morse sounder clicks, all 8 <em>Ghost Dispatch</em> waypoints &amp; both endings (<code>SL_STORY</code>, <code>SL_ART0..3</code>), Room 9 80-bit / 25-digit Trail Log password encoder/decoder matching <code>model/log.py</code> bit-for-bit (<code>SL_TRAIL</code>, <code>SL_TRAIL_TXT</code>), Port 2 SaveKey / AtariVox 24LC256 I²C EEPROM driver storing full 128-byte binary saves (<code>SL_SAVEKEY</code>), 2-channel TIA Western Title theme &amp; frontier hoofbeat/campfire SFX (<code>SL_AUDIO</code>), cycle-exact parity tests (<code>test_m2..test_m7</code>, including a bit-accurate Python 24LC256 I²C responder), and TIA screenshot capture tool.</li>
+<li>Drafted the player Instruction Manual (<a href="manual.html"><code>MANUAL.md</code></a>) and spoiler-free in-world Companion Lore Book (<a href="gazetteer.html"><code>COMPANION-BOOK.md</code></a>).</li>
+<li>Drafted the account of how the game was made (<a href="making-of.html"><code>MAKING-OF.md</code></a>), from the commit history, the spec and my saved prompts.</li>
+</ul>
+<p>More than one model was used.</p>
+<h2 id="what-i-did">What I did</h2>
+<p>I chose the game and its setting, directed the work, and decided what went in: the 256K cartridge with no ARM chip, the cut scenes, the companion book, and which of the models' proposals to keep. I review, edit and approve what the models produce. I am a long-time watcher of the scene, not a 2600 expert.</p>
+<h2 id="what-comes-next">What comes next</h2>
+<p>The code, the pictures, the sound and the manual will be made the same way: by generative AI models under my direction. I will check them by playing the game in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600. I do not review code line by line; automated checks will do that job. Each will be listed here when it exists, with what the models did and what I did. The companion book will be listed here too.</p>
+<h2 id="the-song">The song</h2>
+<p><em>Pole Ten</em>, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the companion book, and made its music and singing. Michael Borck picked it by ear from three takes. <a href="https://github.com/retroverse-studios/third-voice/blob/main/MAKING-OF.md">How the song was made</a> is told in the Third Voice project, which keeps a song for each game.</p>
+<h2 id="what-ai-did-not-make">What AI did not make</h2>
+<p>The tools the game will be built and run with were written by people: the <a href="https://dasm-assembler.github.io/">dasm</a> assembler and the <a href="https://stella-emu.github.io/">Stella</a> emulator. The site's book pages are read from markdown by <a href="https://pandoc.org/">pandoc</a> and printed to PDF by Chrome. So were the games this one learns from, which are credited with their authors in <a href="prior-art.html"><code>PRIOR-ART.md</code></a>. No code, text, names, maps or artwork is taken from any of them.</p>
+<h2 id="how-the-work-is-checked">How the work is checked</h2>
+<ul>
+<li>Michael Borck checks every game by playing it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build (starting with M0-1, M0-2, and M0-3, played in Stella) and again when finished, with UnoCart and Wi-Fi cartridge testing planned next. I do not review the code line by line; the automated checks below do that job.</li>
+<li>All three M0 test ROMs (<a href="https://github.com/retroverse-studios/last-spur/tree/main/m0/ride"><code>m0/ride/</code></a>, <a href="https://github.com/retroverse-studios/last-spur/tree/main/m0/street"><code>m0/street/</code></a>, <a href="https://github.com/retroverse-studios/last-spur/tree/main/m0/showdown"><code>m0/showdown/</code></a>) are checked by cycle-exact 6507 tests (<code>make test</code>, running <code>kit/tools/vcs.py</code>): 628 frames for M0-1, 629 frames for M0-2, and 1,083 frames for M0-3 — all locked to 262 scanlines with zero bad reads, zero bad writes, and zero timer overruns.</li>
+<li>The M1 Python reference model (<a href="https://github.com/retroverse-studios/last-spur/tree/main/model"><code>model/</code></a>) is checked by automated tests (<code>python3 -m model.test_model</code> and <code>python3 -m model.sim</code>): 500/500 story seeds completed across both endings (<code>SPLICE</code> and <code>PULL</code>), 100 free-roam bounty &amp; wire seeds, Salt Reach invariants across 500 seeds, telegraph circuit splitting and witness delivery, and 80-bit / 25-digit Trail Log round-trip and tamper rejection.</li>
+<li>The M2–M7 64K 3E cartridge ROM (<a href="https://github.com/retroverse-studios/last-spur/tree/main/rom"><code>rom/</code></a>) is checked by cycle-exact 6507 tests (<code>make test</code>, running <code>kit/tools/vcs.py</code> against <code>model/</code>): <strong>15,170/15,170 frames</strong> locked to 262 scanlines (<code>test_m2.py</code>: 1,190 frames; <code>test_m3.py</code>: 1,283 frames; <code>test_m4.py</code>: 5,026 frames; <code>test_m5.py</code>: 3,536 frames; <code>test_m6.py</code>: 2,017 frames; <code>test_m7.py</code>: 2,118 frames) across all <strong>10 rooms</strong> — 192-line Western Title (with 2-channel TIA frontier theme), 96×80 Options (Scanlines and 30Hz Flicker modes, <code>RESUME GAME</code>, <code>LOAD: TRAIL LOG / SAVEKEY</code>), 192-line Horizon Ride travel/camp/compass/hoofbeats/campfire audio, 192-line Colour Playfield Territory Map (Terrain/Wire/Water, cut-span counts, witness pips, animated Trail Ride &amp; <code>F:CAMP</code>), 192-line Colour Town Street (mount/hitch/doorways/overhead wire loss), 96×80 Building Interiors, 192-line High Noon Quick-Draw Showdown, 96×80 People/Faction/Outlaw Camp/Camp Menu/Trail Cards, 96×80 Illustrated Cut Scene Theater (all 8 <em>Ghost Dispatch</em> waypoints, WP4 tool gate, both WP5 faction branches, live WP6 Showdown ambush, WP7 Salt Reach crossing, all 10 woodcut artworks &amp; living animation, and both <code>SPLICE THE WIRE</code> and <code>PULL THE POLES</code> endings), and Room 9 persistence (80-bit / 25-digit Trail Log round-trip &amp; tamper rejection plus Port 2 SaveKey / AtariVox 24LC256 I²C full 128-byte binary save/cold-boot restore &amp; corruption rejection) — with zero bad reads, zero bad writes, stack clear (<code>$F0</code>), and bit-for-bit parity with <code>model/</code>. Michael Borck tests each milestone in Stella and on real Atari 2600 hardware.</li>
+<li>The authors, publishers and years in the prior-art list were checked in review. Mistakes may remain. If you find one, please <a href="https://github.com/retroverse-studios/last-spur/issues">open an issue</a> or send a pull request.</li>
+</ul>
+<h2 id="the-project-history">The project history</h2>
+<p>Most commits carry a co-author line that names the model which helped. The earliest do not. Treat the whole of <em>Last Spur</em> as made with AI help.</p>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  <span>RetroVerse Studios · Michael Borck · 2026 · Made with the help of generative AI models: <a href="ai-use.html">how</a></span>
+  <span>Docs &amp; Art: CC BY-NC-SA 4.0 · This page is made from <code>AI-USE.md</code> in the <a href="https://github.com/retroverse-studios/last-spur">repository</a></span>
+</div></footer>
+
+</body>
+</html>

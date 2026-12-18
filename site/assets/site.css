@@ -581,6 +581,76 @@ footer .wrap {
 
 @media (max-width: 780px) {
   .two-col, .grid-4, .map-grid { grid-template-columns: 1fr; }
+  .bar { position: static; }
+  .bar .wrap { flex-direction: column; align-items: flex-start; gap: 0.2rem; padding: 0.6rem 0; }
+  .brand { white-space: nowrap; }
+  .bar nav { gap: 0.1rem 1rem; }
   .hero { min-height: 490px; }
   .spec-table td:first-child { white-space: normal; }
+}
+
+/* Pages made from the repo's books and notes (pages.mjs in landing-kit) */
+.doc-head { border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #1b120e, var(--bg)); }
+.doc-head .wrap { padding: 3rem 0 2.25rem; }
+.doc-head h1 { font-size: clamp(2.4rem, 6.5vw, 4.4rem); line-height: 0.95; }
+.doc-head .over a { color: var(--muted); }
+.doc-head .pdf { display: inline-flex; margin-top: 1.4rem; padding: 0.7rem 1.15rem; background: var(--copper); color: #1b0f09; font-weight: 600; font-size: 0.84rem; letter-spacing: 0.04em; border: 1px solid var(--copper); }
+.doc-head .pdf:hover { background: var(--amber); text-decoration: none; }
+.doc-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: start; padding: 2.5rem 0 1rem; }
+.doc-wrap.has-toc { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); }
+.toc { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; font-size: 0.8rem; line-height: 1.45; }
+.toc ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line-strong); }
+.toc li { margin: 0 0 0.55rem; padding-left: 0.9rem; }
+.toc a { color: var(--muted); }
+.toc a:hover { color: var(--amber); }
+.doc { background: var(--bg-elev); border: 1px solid var(--line); padding: clamp(1.25rem, 4vw, 2.75rem); max-width: 50rem; }
+.doc > :first-child { margin-top: 0; }
+.doc h2 { margin-top: 2.5rem; font-size: clamp(1.7rem, 3.4vw, 2.3rem); color: var(--ink); }
+.doc h3 { margin-top: 1.8rem; line-height: 1.15; }
+.doc h4 { margin: 1.4rem 0 0.5rem; color: var(--ink); letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.86rem; }
+.doc p, .doc li { color: var(--ink); }
+.doc em { color: var(--wire); }
+.doc ul, .doc ol { padding-left: 1.4rem; margin: 0 0 1rem; }
+.doc li { margin-bottom: 0.35rem; }
+.doc hr { border: 0; border-top: 1px dashed var(--line-strong); margin: 2.25rem 0; }
+.doc blockquote { margin: 0 0 1.25rem; padding: 0.9rem 1.2rem; border-left: 3px solid var(--copper); background: rgba(217, 122, 56, 0.07); }
+.doc blockquote p:last-child { margin-bottom: 0; }
+.doc code { font-family: var(--mono); color: var(--wire); }
+.doc pre { margin: 0 0 1.25rem; padding: 1rem 1.2rem; background: #0d0806; border: 1px solid var(--line); overflow-x: auto; font-size: 0.85rem; line-height: 1.5; }
+.doc pre code { color: var(--amber); }
+.doc table { display: block; overflow-x: auto; border-collapse: collapse; margin: 0 0 1.5rem; font-size: 0.86rem; }
+.doc th, .doc td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.doc th { color: var(--amber); font-weight: 600; font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; border-bottom-color: var(--line-strong); }
+.doc details { margin: 0 0 0.9rem; padding: 0 1rem; border: 1px solid var(--line-strong); background: rgba(0, 0, 0, 0.18); color: var(--ink); }
+.doc summary { cursor: pointer; margin: 0 -1rem; padding: 0.7rem 1rem; color: var(--amber); font-weight: 600; }
+.doc details[open] { padding-bottom: 0.9rem; }
+.doc details[open] summary { border-bottom: 1px dashed var(--line); margin-bottom: 0.7rem; }
+.doc img { max-width: 100%; height: auto; }
+
+@media (max-width: 780px) {
+  .doc-wrap.has-toc { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; max-height: none; }
+}
+
+/* On paper the books are printed in ink on a ledger page */
+@media print {
+  @page { margin: 18mm 16mm; }
+  :root { --ink: #22160f; --muted: #4a3a2e; --dim: #6b5847; --amber: #8a4316; --copper: #9c4a1c; --wire: #5c3a1c; --line: #cdbca3; --line-strong: #a88e6e; }
+  body { background: #fff; color: var(--ink); font-size: 10.5pt; }
+  .bar, .toc, .doc-head .pdf, footer, .doc-head .over { display: none; }
+  .doc-head { background: none; border-bottom: 2px solid var(--copper); }
+  .doc-head .wrap { padding: 0 0 10pt; }
+  .wrap { width: auto; }
+  .doc-wrap, .doc-wrap.has-toc { display: block; padding: 0; }
+  .doc { background: none; border: 0; padding: 0; max-width: none; }
+  .doc pre { background: #f6efe2; border-color: var(--line); }
+  .doc pre code { color: var(--ink); }
+  .doc blockquote { background: #f6efe2; }
+  .doc details { background: none; }
+  .doc summary { list-style: none; padding-bottom: 0.3rem; }
+  .doc summary::-webkit-details-marker { display: none; }
+  a { color: var(--ink); }
+  .doc h2, .doc h3, .doc summary { break-after: avoid; }
+  .doc pre, .doc blockquote, .doc tr, .doc details { break-inside: avoid; }
+  .page-hint-book .doc h2, .page-comics .doc h2 { break-before: page; }
 }

@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last Spur: spec, first draft · Last Spur</title>
+<meta name="description" content="Written 2026-12-04. Reviewed 2026-12-06 and 2026-12-08. Applies the RetroVerse 2600 Open-World Pattern (PATTERN.md in the studio's atari-game-design notebook, not yet published) to a frontier…">
+<meta property="og:title" content="Last Spur: spec, first draft · Last Spur">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#110b09">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Caveat:wght@500&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="page-spec">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">Last <span>Spur</span></a>
+  <nav>
+    <a href="./#play">Play Now</a>
+    <a href="manual.html">Manual</a>
+    <a href="gazetteer.html">Gazetteer</a>
+    <a href="comics.html">Comics</a>
+    <a href="hint-book.html">Hint Book</a>
+    <a href="making-of.html">How It Was Made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">Inside the Cartridge Box · <a href="./#books">All the Books</a></p>
+  <h1>Last Spur: spec, first draft</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap has-toc">
+  <nav class="toc" aria-label="Contents"><ol><li class="l2"><a href="#the-game-in-a-paragraph">The game in a paragraph</a></li><li class="l2"><a href="#what-makes-it-this-game">What makes it this game</a></li><li class="l2"><a href="#screens">Screens</a></li><li class="l2"><a href="#the-territory-the-cinder-basin">The territory: the Cinder Basin</a></li><li class="l2"><a href="#the-powers">The powers</a></li><li class="l2"><a href="#time-riding-campcraft-and-the-wire">Time, riding, campcraft, and the wire</a></li><li class="l2"><a href="#travel">Travel</a></li><li class="l2"><a href="#showdowns">Showdowns</a></li><li class="l2"><a href="#goals-and-progression">Goals and progression</a></li><li class="l2"><a href="#the-main-story-the-ghost-dispatch">The main story: <em>The Ghost Dispatch</em></a></li><li class="l2"><a href="#the-cast">The cast</a></li><li class="l2"><a href="#cut-scenes">Cut scenes</a></li><li class="l2"><a href="#the-companion-book">The companion book</a></li><li class="l2"><a href="#the-trail-log-save-system">The trail log (save system)</a></li><li class="l2"><a href="#the-machine">The machine</a></li><li class="l2"><a href="#m0-three-test-roms-first">M0: three test ROMs first</a></li><li class="l2"><a href="#milestones">Milestones</a></li><li class="l2"><a href="#settled-2026-12-04">Settled (2026-12-04)</a></li><li class="l2"><a href="#open-questions">Open questions</a></li></ol></nav>
+  <article class="doc">
+<p>Written 2026-12-04. Reviewed 2026-12-06 and 2026-12-08. Applies the RetroVerse 2600 Open-World Pattern (<code>PATTERN.md</code> in the studio's <code>atari-game-design</code> notebook, not yet published) to a frontier Western that plays fundamentally differently from <em>Long Haul</em>. Figures are targets until M0 kernel spikes and the M1 Python model measure them. Undecided points are marked <strong>Open</strong>.</p>
+<p><strong>Spoilers.</strong> This file gives away the main story, including how the dead wire talks and how the game ends.</p>
+<h2 id="the-game-in-a-paragraph">The game in a paragraph</h2>
+<p>An open-world Western for the Atari 2600, set in the <strong>Cinder Basin</strong>—a 16 by 16 territory where the transcontinental rail spur stalled at the town of Redwater and left the northern mesas unstrung. You ride across open country toward landmarks on a colour-banded horizon under a live day-and-night sky, camp at dusk, walk rail-town streets, take bounties or outlaw work, and settle disputes in tense quick-draw duels. Across the basin, news and law travel only as fast as a rider or an unbroken copper telegraph wire—until a wire that was cut three years ago begins tapping out dispatches from north of the break. A 256K 3E cartridge with 32K of RAM, pure 6507, and a numeric trail log to keep your game on a real console.</p>
+<h2 id="what-makes-it-this-game">What makes it this game</h2>
+<p>Horizon riding, day-night skies, gun duels, and open-world exploration each have honoured precedents on the 2600 (<em>Enduro</em>, <em>Outlaw</em>, <em>Stampede</em>, <em>Adventure</em>, <em>Dragonstomper</em>) and in modern studios (<em>Red Dead Redemption 2</em>, <em>The Legend of Zelda: Breath of the Wild</em>, <em>The Witcher 3: Wild Hunt</em>). <a href="prior-art.html"><code>PRIOR-ART.md</code></a> credits them all. What sets <em>Last Spur</em> apart, in order of weight:</p>
+<ol type="1">
+<li><strong>The wire and the trail.</strong> Law, bounties, and market rumour are not global. Along the settled <strong>Iron Line</strong>, an unbroken telegraph carries word to the next depot by sundown. Out in the <strong>Open Range</strong>, witnesses have to ride. Cutting a wire buys time; mending a downed pole restores a town's circuit—and shifts faction standing.</li>
+<li><strong>Horizon-led frontier riding.</strong> Instead of jumping from node to node on a chart, you ride forward across a 60fps colour horizon where mesas, water towers, buzzards, and columns of camp smoke grow in the distance. Seeing smoke off-trail and veering toward it turns navigation itself into exploration.</li>
+<li><strong>The ghost dispatch.</strong> In a territory governed by the rule that <em>a cut wire is silent</em>, the central mystery is a dead northern spur that keeps clicking out messages from past its break.</li>
+<li><strong>Hybrid colour + high-res 2600 presentation (no ARM).</strong> 60fps zero-flicker NTSC colour kernels for <em>being in the world</em> (riding, town streets, duels, campfires) paired with <code>atari-lab-kit</code>'s 96×80 monochrome screens for <em>examining the world</em> (territory map, wanted posters, telegraph ribbons, saloon cards).</li>
+</ol>
+<h2 id="screens">Screens</h2>
+<p>Every screen fits inside a 2K ROM slice of the 3E cartridge. Kinetic screens run dedicated 60fps colour TIA kernels; reading and inspection screens use <code>atari-lab-kit</code>'s 96×80 picture and 24-column text.</p>
+<table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>Rendering</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Title</strong></td>
+<td>Colour / 96×80</td>
+<td>Set out, resume from trail log, territory seed, options (96×80 scanlines vs. flicker)</td>
+</tr>
+<tr>
+<td><strong>The Ride</strong></td>
+<td>60fps Colour Horizon</td>
+<td>Forward frontier ride (<em>Enduro</em>-lineage): compass bearing, shifting NTSC day/night sky, ground scroll, approaching landmarks (mesa, smoke, town, rider), horse stamina &amp; water</td>
+</tr>
+<tr>
+<td><strong>Town Street</strong></td>
+<td>60fps Colour Side-View</td>
+<td>Walk or ride along a single-screen main street (saloon, sheriff, telegraph depot, livery, general store); hitch horse and step through any door</td>
+</tr>
+<tr>
+<td><strong>Interior / Depot</strong></td>
+<td>96×80 Still + 1 live detail</td>
+<td>Saloon, telegraph office, sheriff, general store: still picture with one living detail (a blinking lamp, ticking sounder, swaying sign) + 24-column menu/card</td>
+</tr>
+<tr>
+<td><strong>Territory Map</strong></td>
+<td>96×80 Monochrome (RAM)</td>
+<td>16 by 16 basin sketched as you explore; shows known towns, telegraph wires (live vs. cut), active bounty zones, and the dotted northern dead spur</td>
+</tr>
+<tr>
+<td><strong>Rail Journey</strong></td>
+<td>96×80 Still + 1 live detail</td>
+<td>The train between Iron Line depots: one picture, the engine's smoke moving, and what waits on the platform</td>
+</tr>
+<tr>
+<td><strong>Camp</strong></td>
+<td>The Ride kernel, standing still</td>
+<td>The same sky and ground with the horse stopped and a fire lit, so camp costs no kernel of its own. Firelight under stars: tend horse, refill/check water, clean gun, check wanted posters, wait for dawn, listen for approaching riders</td>
+</tr>
+<tr>
+<td><strong>Showdown</strong></td>
+<td>60fps Colour Kernel</td>
+<td>Quick-draw duel (a horseback chase is <strong>Open</strong>, question 2): zero-flicker silhouettes, wind and heartbeat TIA audio, watch the opponent's twitch before drawing</td>
+</tr>
+<tr>
+<td><strong>Card / Dispatch</strong></td>
+<td>96×80 Card Screen</td>
+<td>Encounters on the trail, saloon contracts, wanted posters, Morse dispatches, moral choices (reusing the verified deck compiler pattern)</td>
+</tr>
+<tr>
+<td><strong>Cut Scene</strong></td>
+<td>96×80 Still + 1 live detail</td>
+<td>A story moment told as one to three pictures with a few cards of text (see Cut scenes)</td>
+</tr>
+<tr>
+<td><strong>Trail Log</strong></td>
+<td>96×80 Keypad</td>
+<td>Digit-only password (or SaveKey) for real consoles</td>
+</tr>
+</tbody>
+</table>
+<h3 id="controls">Controls</h3>
+<ul>
+<li><strong>Joystick and fire:</strong> Everything in the game works with one standard 2600 joystick.</li>
+<li><strong>SELECT:</strong> Opens or steps overlays on the map (wire status, wanted heat, landmarks) or cycles saddlebag tabs at camp.</li>
+<li><strong>RESET:</strong> Returns to the title screen.</li>
+<li><strong>Colour/B&amp;W switch:</strong> Tactile field tool (<strong>Open</strong>: wire-tap / lantern toggle at night or camp, following <em>Wake Diver</em>'s console-switch physicality).</li>
+<li><strong>Left difficulty switch (and Options menu):</strong> Toggles the 96×80 mode between scanlines and flicker at any time, also reachable by joystick from an in-game Options screen (so players on emulators, handhelds, or consoles without convenient switches can choose too).</li>
+<li><strong>12-key keypad (optional):</strong> Supported in port 2 for entering trail logs, with an on-screen stick keypad always available.</li>
+</ul>
+<h2 id="the-territory-the-cinder-basin">The territory: the Cinder Basin</h2>
+<p>Following the two-layer open-world pattern:</p>
+<h3 id="the-sea-seeded">The sea (seeded)</h3>
+<p>A <strong>16 by 16 grid of sectors</strong> (A-1 to P-16), generated from a 16-bit shift register stepped from the territory seed and mixed with sector coordinates so sectors rarely repeat.</p>
+<ul>
+<li><strong>Two bytes per sector</strong> define biome (alkali flat, red rock canyon, sagebrush prairie, pine ridge), terrain hazard, water source (dry wash, creek, spring), and encounter weight.</li>
+<li><strong>Not seeded:</strong> the rail line and every telegraph route. A wire has to run unbroken from depot to depot, so routes follow the fixed positions of the towns and are written by hand; the seed never places wire. The same goes for the <strong>Salt Reach</strong>: a band of northern rows inside the 16 by 16 grid where the generator always gives alkali flat and never gives water, so the two-day dry crossing holds on every seed. Target: the 4 northernmost rows, tuned by the M1 model (see Scale under Time and riding).</li>
+<li>Untouched sectors take zero RAM. Cartridge RAM stores only <strong>what changed</strong>: cut/mended poles, bounty heat, witness riders in motion, discovered landmarks, campfires, and altered town states.</li>
+</ul>
+<h3 id="the-islands-hand-written">The islands (hand-written)</h3>
+<p><strong>24 fixed landmarks</strong> placed across the Cinder Basin in three tiers:</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Count</th>
+<th>What they are</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rail &amp; Stage Towns</strong></td>
+<td>6–8</td>
+<td>Named settlements (starting at <strong>Redwater</strong>, the last working rail spur) with depots, saloons, sheriffs, liveries, and local politics</td>
+</tr>
+<tr>
+<td><strong>Open Range</strong></td>
+<td>10–12</td>
+<td>Ranchsteads, dry wells, outlaw canyons, abandoned mines, burnt relay shacks, stage wrecks—where unguided discovery lives</td>
+</tr>
+<tr>
+<td><strong>The Dead Line</strong></td>
+<td>2–4</td>
+<td>Mercer's broken northern telegraph poles leading into the <strong>Salt Reach</strong>—each a clue rather than a destination</td>
+</tr>
+</tbody>
+</table>
+<p><strong>One-thing rule:</strong> Every written place has at least one person, event, trade, or secret that exists nowhere else.</p>
+<h2 id="the-powers">The powers</h2>
+<p>Two powers and the independents caught between them—making the telegraph network itself political:</p>
+<ul>
+<li><strong>The Iron Line (Rail Syndicate &amp; Territorial Marshals):</strong> Controls the southern rail depots, paid deputies, and working telegraph wires. High standing opens Marshal warrants, depot pay, and legal passage—and puts the wire on your side.</li>
+<li><strong>The Open Range (Free Ranchers &amp; Outlaw Camps):</strong> Holdouts, drovers, and ridge gangs who see the railroad and barbed wire as the end of free country. High standing opens hidden water holes, horse swaps, fence buyers, and safe camps off the wire.</li>
+<li><strong>The Independents:</strong> Station clerks, homesteaders, prospectors, circuit preachers, and drifters—people who remember what you did even when neither faction cares.</li>
+</ul>
+<p>Reputation is tracked separately for each power (2 bits each), distinct from <strong>Rank</strong> (your frontier standing: Drifter up through Marshal / Legend). <strong>Rank is what you can handle; reputation is who will open the door.</strong></p>
+<h2 id="time-riding-campcraft-and-the-wire">Time, riding, campcraft, and the wire</h2>
+<ul>
+<li><strong>Day and night:</strong> Riding advances the clock continuously across dawn, noon, dusk, and night. The horizon kernel shifts the NTSC sky palette smoothly across the day. Night riding drains horse stamina faster and hides terrain hazards—making <strong>camp</strong> a real decision, not filler.</li>
+<li><strong>Scale (targets):</strong> A full day and night lasts about 4 minutes of play: 2 of daylight, 2 of dusk and dark. At free-ride pace that is 6 sectors of daylight. Edge to edge, the basin is a little over a day if you ride through the night, or nearly three days if you camp. Alkali flat is ridden at half pace with no gallop, so 3 sectors of daylight. That is what makes the Salt Reach a two-day crossing: three rows the first day, a dry camp, and the fourth row the next morning.</li>
+<li><strong>Horizon landmarks:</strong> As you ride a compass bearing, nearby sectors' features project onto the horizon band: a distant red mesa, telegraph poles marching along the ridge, a town's water tower, or a thin vertical plume of smoke. Steer toward any landmark to enter it.</li>
+<li><strong>Steering:</strong> You face one of 8 compass headings. A landmark's place across the screen is its bearing from you. Holding left or right turns your horse, and the horizon pans the other way until the next heading is reached. Line a landmark up with the centre and ride forward, and it grows until you arrive. If the panning will not fit the kernel, turning snaps the horizon straight to the next heading instead (see M0-1).</li>
+<li><strong>Water and horse:</strong> Your mount has stamina and speed; your canteen limits how far you can cross dry alkali flats before needing a creek, town trough, or upgraded saddle/canteen.</li>
+<li><strong>Witnesses and telegraph propagation:</strong>
+<ul>
+<li>Every town on an unbroken circuit shares news within half a day.</li>
+<li>Off the wire, a witness spawns a physical <strong>dispatch rider</strong> moving sector-by-sector in 32K RAM toward the nearest working depot.</li>
+<li>You can <strong>outride</strong> the witness, <strong>cut the telegraph wire</strong> outside town (leaving a broken pole that Syndicate linemen may later repair), or <strong>change horse/coat</strong> at an outlaw camp to cool your bounty.</li>
+<li>Bounty hunters track your last wired sighting and your nighttime camp smoke.</li>
+</ul></li>
+</ul>
+<h2 id="travel">Travel</h2>
+<p>No magic and no teleporting, but never a long, slow slog either. Four ways to move, each with its own cost. Numbers are targets for the M1 model to tune.</p>
+<table>
+<thead>
+<tr>
+<th>Way</th>
+<th>How</th>
+<th>Speed (target)</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Free ride</strong></td>
+<td>Steer on the Ride screen and watch the horizon</td>
+<td>About 20 seconds a sector; about 5 minutes to cross the basin</td>
+<td>Time</td>
+</tr>
+<tr>
+<td><strong>Gallop</strong></td>
+<td>Push forward while riding</td>
+<td>About twice free-ride speed</td>
+<td>Horse stamina and water, faster</td>
+</tr>
+<tr>
+<td><strong>Trail ride</strong></td>
+<td>Choose a known place on the map, or centre a landmark on the horizon and press fire</td>
+<td>A 10-sector trip in seconds of play</td>
+<td>Time still passes in full: water, stamina, the day</td>
+</tr>
+<tr>
+<td><strong>Rail</strong></td>
+<td>Buy a ticket at a depot on the Iron Line</td>
+<td>Next rail town almost at once</td>
+<td>Fare; and the wire gets there first</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Free riding is exploring.</strong> It is where you spot smoke, buzzards, or a mesa you have never seen, so sectors are kept short enough that it never drags.</li>
+<li><strong>Trail riding is fast travel that stays honest.</strong> The Ride screen runs in fast-forward: the sky races through the day and the ground streams past. Three rules hold:
+<ul>
+<li><em>The world keeps moving.</em> Water drops, the horse tires, and witness riders and telegraph news travel as normal. A 10-sector trip still costs most of a day and night.</li>
+<li><em>The trail can stop you.</em> An encounter card (riders, a downed pole, a stranger at a dry well) or something new on the horizon drops you back to normal speed. Turn toward it or ride on. Fast travel leads to discovery instead of skipping it.</li>
+<li><em>Only to places you have found.</em> Uncharted country still has to be ridden.</li>
+</ul></li>
+<li><strong>The rail is fast, and it is the law's ground.</strong> It runs only between the southern depots on the Iron Line, and nothing runs north, which is the point of the story. The train beats a witness rider, but the wire beats the train: if you are wanted and the depot at the other end is on a live circuit, a deputy meets you on the platform. Clean riders take the train; outlaws ride.</li>
+<li><strong>Side work uses all four.</strong> A job taken in a saloon or at the sheriff's goes on your map. Take the train, trail ride, or ride free the long way and see what turns up, such as smoke from a camp you did not know about, which becomes a new place and perhaps a new job.</li>
+<li><strong>ROM cost is small.</strong> Gallop and trail riding are the Ride kernel running faster. The rail journey is one 96×80 still with one live detail (the engine's smoke).</li>
+</ul>
+<h2 id="showdowns">Showdowns</h2>
+<p>Unlike <em>Long Haul</em> (where fights are cards), a Western needs the crack of a showdown:</p>
+<ul>
+<li><strong>Quick-Draw Duels (60fps Colour Kernel):</strong> Face off across a dusty street or canyon floor. Wind noise and a slow TIA heartbeat build tension. Wait for the opponent's twitch, then draw. Draw before it and you shot first: you may still win, but everyone watching saw you start it. Some opponents bluff with a false twitch to tempt you into drawing early. Wait too long after the real twitch and you take lead. (What shooting first costs you: <strong>Open</strong>.)</li>
+<li><strong>Escape or Talk First:</strong> Most encounters open as a <strong>card</strong>—parley, pay, bluff (weighted by Rank and Reputation), ride away (weighted by horse), or step into the street for the showdown. Fighting is sharp, fast, and never mandatory for a clever rider.</li>
+</ul>
+<h2 id="goals-and-progression">Goals and progression</h2>
+<p>Applying all six pillars of the open-world pattern—none forced:</p>
+<ol type="1">
+<li><strong>The main story (<em>The Ghost Dispatch</em>):</strong> Waits on the map from minute one. Follow it now, later, or ignore it and roam.</li>
+<li><strong>Exploration &amp; mapping:</strong> The 96×80 territory map starts with only Redwater and the southern Iron Line. Riding charts sectors; climbing ridges or repairing telegraph relays reveals surrounding country.</li>
+<li><strong>Rank:</strong> Earned from bounties, deliveries, rescues, duels survived, and discoveries. Unlocks tougher warrants and higher-stakes encounters.</li>
+<li><strong>Reputation:</strong> Independent standing with the Iron Line and the Open Range.</li>
+<li><strong>Mount &amp; gear as reach:</strong> Better horses, larger canteens, wire-cutters/splicers, field glasses, and heavier irons let you cross the Salt Reach alkali flats and survive the northern badlands.</li>
+<li><strong>Side work &amp; player's own goals:</strong> Procedural bounty/escort/ranch jobs alongside 4–5 hand-written regional story lines whose outcomes permanently reshape towns. The ending tallies self-directed goals (territory mapped, wires cut/mended, honour, top rank).</li>
+</ol>
+<h2 id="the-main-story-the-ghost-dispatch">The main story: <em>The Ghost Dispatch</em></h2>
+<p><strong>Premise:</strong> Three years ago, territorial surveyor <strong>Silas Mercer</strong> drove a private telegraph line north from Redwater into the <strong>Salt Reach</strong>, a waterless basin the Syndicate wanted to cross. Mercer's crew never came back, the rail spur halted at Redwater, and the northern wire was left cut ten miles out of town.</p>
+<p>Last week, the brass sounder in Redwater depot clicked awake on the dead northern circuit—tapping out warnings about Syndicate land seizures days before they happen. Each names a sector on the survey grid (A-1 to P-16), which goes on your map.</p>
+<h3 id="how-the-dead-wire-talks-the-designers-truth">How the dead wire talks (the designer's truth)</h3>
+<p>The game never states this outright; the player pieces it together.</p>
+<ul>
+<li><strong>The wire is whole north of the break.</strong> Mercer finished his line. It runs from Pole Ten all the way to the valley, where his own key, sounder and battery sit. The poles stand for the first few miles (the Dead Line landmarks); after that the wire comes down off them and lies along the ground under drift sand, so nobody can follow it by eye. The Downed Relay is where it can be picked up again.</li>
+<li><strong>The splicer:</strong> Nobody crosses the Reach to send. One valley hand keeps a cold camp within a night's ride of Pole Ten. Every third night the splicer bridges the break with a short length of wire sealed in wax, the valley sends, and the splice comes out before dawn. Warm wax and fresh hoofprints are what is left behind, and a lineman checking the break by day finds it cut clean, with no battery on the southern side.</li>
+<li><strong>The foresight:</strong> While the splice is up, the valley's sounder hears every Syndicate message on the Redwater circuit. That is how its dispatches know about land seizures days before they happen, and why they can only know what passed over the wire on the nights they were bridged.</li>
+<li><strong>The rule still holds:</strong> For news and law, the dead line counts as cut. It carries word only on the nights the splice is up. A player who works out the third-night pattern can wait at the pole.</li>
+</ul>
+<h3 id="why-this-story-fits-the-game">Why this story fits the game</h3>
+<ul>
+<li><strong>The mystery is on the map from minute one:</strong> A broken dotted line of dead poles running straight off the top of your map into blank country.</li>
+<li><strong>It turns the game's own rule inside out:</strong> Everywhere else in the Cinder Basin, a cut wire is silent. Here is a cut wire that talks.</li>
+<li><strong>The open world is the trail:</strong> Reaching the northern poles requires frontier gear (canteen, horse, wire-tap), faction access or outlaw trails, and clues gathered from witnesses across the basin.</li>
+<li><strong>It ends in a real Western choice:</strong> North of the alkali flats lies a hidden spring-fed valley where Mercer—alive, having faked the survey failure—leads a quiet settlement of homesteaders, runaway rail hands, and deserters who have been tapping the southern line to stay ahead of the Syndicate's land grab.
+<ul>
+<li><strong>Splice the wire:</strong> Bring the railroad, the Marshal, and the boom into the Salt Reach—collecting the Syndicate's fortune and ending the last piece of open range.</li>
+<li><strong>Pull the poles:</strong> Burn the survey plates, silence the wire forever, and keep the valley off every map.</li>
+</ul></li>
+</ul>
+<h3 id="the-spine-8-waypoints-non-linear-where-possible">The spine (8 waypoints, non-linear where possible)</h3>
+<ol type="1">
+<li><strong>Redwater Depot:</strong> The station clerk hands you the strip of paper from the dead northern sounder.</li>
+<li><strong>Pole Ten (The Break):</strong> Ten miles north—the copper wire is cleanly severed, yet warm wax and fresh hoofprints mark the pole.</li>
+<li><strong>The Retired Lineman:</strong> Living off-grid in a canyon town; remembers Mercer's private Morse cipher and who paid for the wire.</li>
+<li><strong>The Downed Relay:</strong> A desert relay shack half-buried in drift sand; restoring or tapping it reveals the hidden route across the alkali flat.</li>
+<li><strong>The Marshal's Archive (or Outlaw Ledger):</strong> Needs Iron Line rank <em>or</em> Open Range trust to learn why the Syndicate sealed Mercer's survey.</li>
+<li><strong>The Second Dispatch:</strong> A live ambush warning arrives from the dead line—ride to save or confront the splicer on the way to Pole Ten.</li>
+<li><strong>The Alkali Crossing:</strong> Needs upgraded horse and canteen to survive the two-day dry stretch into the Salt Reach.</li>
+<li><strong>The Hidden Valley:</strong> Mercer's camp, the truth of the dead spur, and the choice: <strong>splice the wire, or pull the poles</strong>.</li>
+</ol>
+<h2 id="the-cast">The cast</h2>
+<p>Compact and memorable, fitting 24-column prose:</p>
+<ul>
+<li><strong>You:</strong> A rider arriving at Redwater with a tired horse, a canteen, and a brass compass.</li>
+<li><strong>Clara Vance (The Redwater Telegrapher):</strong> Keeps the depot key, reads the ghost dispatches, and acts as your quiet anchor to the southern circuit.</li>
+<li><strong>Silas Mercer:</strong> Known first only through torn survey notes, notched poles, and tapped Morse—until the final valley.</li>
+<li><strong>Deputy Cole &amp; Red Jack:</strong> Recurring voices of the Iron Line and the Open Range, turning up at depots and canyon camps to test where you stand.</li>
+</ul>
+<h2 id="cut-scenes">Cut scenes</h2>
+<p>The main story's turning points are shown, not only told. A cut scene is one to three 96×80 stills, each with one living detail (the sounder's arm ticking, wax dripping from a splice, smoke over the valley), and a few 24-column cards of text beneath.</p>
+<ul>
+<li><strong>Where they go:</strong> One at each of the 8 spine waypoints, one for each ending, and one for the climax of each hand-written side story. Target: 12 to 16 scenes in all.</li>
+<li><strong>What they cost:</strong> A picture is 960 bytes, so a scene is 1 to 3K of ROM plus its text. Sixteen scenes fit in about 40K. They reuse the Interior screen's code, so they need no new kernel.</li>
+<li><strong>Rules:</strong> Short, 20 seconds or less. Fire skips to the next card. A scene never takes a choice away from the player; where the story turns on a choice, the scene stops and a card asks.</li>
+<li><strong>Seen once.</strong> A scene plays the first time its waypoint is reached. The main story stage in the trail log already records which ones have played.</li>
+</ul>
+<h2 id="the-companion-book">The companion book</h2>
+<p>A printed book of the Cinder Basin's lore sits beside the cartridge: its history, its historic figures, its places, and its legends and myths. The cartridge can only hint in 24 columns; the book is where a one-line mention gets its ten pages.</p>
+<ul>
+<li><strong>Written first.</strong> The lore is drafted before the card text, so every landmark's one thing (see the one-thing rule) and every side story can draw on a real piece of the basin's past.</li>
+<li><strong>In-world and set before the game.</strong> The book reads as a document someone in the territory wrote before you rode into Redwater. Its form is <strong>Open</strong> (question 16).</li>
+<li><strong>It keeps the secret.</strong> In the book Mercer is lost and presumed dead, the northern line is a failed survey, and the hidden valley is at most a drovers' tale. Nothing in it explains the ghost dispatch.</li>
+<li><strong>The game stands without it.</strong> The book adds depth. No clue needed to finish the main story lives only in the book.</li>
+<li><strong>It answers back.</strong> A reader who knows a legend from the book should find its trace in the basin: a name on a grave marker, a burnt relay shack, a line in a saloon card.</li>
+</ul>
+<h2 id="the-trail-log-save-system">The trail log (save system)</h2>
+<p>Emulators save state automatically; real consoles use a digit-only password (or optional SaveKey in port 2).</p>
+<p><strong>You save at camp.</strong> The trail log is offered only at a camp, and making camp first settles the world: every witness rider on the road either reaches a depot or gives up, so nothing in motion has to fit in the log. You wake from a restored log at that camp at dawn, rested.</p>
+<p>The pattern asks for a password of 80 bits or fewer, with the full save on the SaveKey. The first draft's table came to about 134 bits (44 digits), too long to enter by joystick. Because the Cinder Basin regenerates from its 16-bit seed, the password stores only coarse values. This budget is a target for the M1 model to confirm:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Bits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Territory seed</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Camp sector (x, y); you always wake at dawn, so no time of day</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Day count, in steps of 2 (up to 126)</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Cash, in steps of $10 (up to $630)</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Horse (2), canteen (2), four tools: cutters, splicer, field glasses, heavy iron (4)</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Main story stage (0 to 8, plus the two endings)</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Wire spans between towns, cut or whole, one bit each</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Rank tier</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Reputation: Iron Line (2), Open Range (2)</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Bounty heat: on the wire (2), on the range (2)</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Side stories finished, one bit each</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Checksum</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p>Total: 80 bits, which is 25 digits, entered as five groups of five by joystick or 12-key keypad.</p>
+<p><strong>What the password leaves out.</strong> The sketched map (you come back knowing the Iron Line towns and the places your story stage implies; the rest has to be ridden again), which open-range landmarks you have found, exact cash and day, how each side story ended, and single poles (only whole spans are kept). The SaveKey keeps all of it at full resolution: 24 landmark bits, 16 map regions, side-story outcomes and every pole.</p>
+<p><strong>Heat is two values, not one.</strong> Towns on a live circuit share what they know, so the Iron Line holds one heat level between them. The Open Range holds another, carried by riders.</p>
+<h2 id="the-machine">The machine</h2>
+<ul>
+<li><strong>Cartridge:</strong> 3E bankswitching, up to <strong>256K ROM</strong> (128 slices of 2K) and up to <strong>32K RAM</strong> (32 banks of 1K). Pure 6507, no ARM coprocessor.</li>
+<li><strong>Shared foundation:</strong> Vendored <code>atari-lab-kit</code> (96×80 monochrome picture, 24-column text, card engine, deck compiler, cycle-exact Python 6507 harness).</li>
+<li><strong>New bespoke 60fps colour kernels:</strong>
+<ol type="1">
+<li><strong>The Ride:</strong> Scanline-banded NTSC day/night sky + horizon landmark silhouette + scrolling ground/trail + horse/rider foreground. <strong>Camp</strong> is this kernel standing still: ground scroll stopped, a fire and a seated rider in place of the moving horse.</li>
+<li><strong>Town Street:</strong> Colour playfield false-front buildings + hitched horse + walking rider + door triggers.</li>
+<li><strong>Showdown:</strong> Two-gunslinger zero-flicker duel screen with dust horizon, wind/heartbeat audio, and twitch animation.</li>
+</ol></li>
+</ul>
+<h2 id="m0-three-test-roms-first">M0: three test ROMs first</h2>
+<p>Before writing game logic, build three tiny 262-line test ROMs and judge them by eye in Stella and on a television:</p>
+<ol type="1">
+<li><strong>M0-1 — The Horizon Ride:</strong> Turn through 8 compass headings while the NTSC sky shifts smoothly from noon through sunset to starry night. Holding left or right pans the horizon (a mesa, a smoke plume, a water tower) across the screen; riding forward with a landmark centred makes it grow toward the camera. The question it answers: does smooth panning fit at 60fps with zero flicker? If not, fall back to snap turning, where the horizon redraws at each new heading, and record why. Last step: stop and make camp at night in the same kernel (fire, seated rider, stars), to prove camp needs no kernel of its own.</li>
+<li><strong>M0-2 — Redwater Main Street:</strong> A zero-flicker colour side-view town street (saloon, depot, sheriff, livery) with a rider who can dismount and step to a door.</li>
+<li><strong>M0-3 — High Noon Showdown:</strong> Two gunslingers, dust-banded horizon, TIA wind and heartbeat sound, a random twitch tell, and reaction-timed draw.</li>
+</ol>
+<h2 id="milestones">Milestones</h2>
+<table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>What</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M0</strong></td>
+<td>Three colour kernel test ROMs (Ride, Street, Showdown)</td>
+<td>Judged by eye in Stella and on hardware; locked 262 lines</td>
+</tr>
+<tr>
+<td><strong>Lore</strong></td>
+<td>First draft of the companion book's history, figures and places (alongside M0 and M1)</td>
+<td>Every hand-written landmark and side story has a source in the lore</td>
+</tr>
+<tr>
+<td><strong>M1</strong></td>
+<td>Python reference model (<code>model/</code>)</td>
+<td>Automated riders complete both the main story and free-roam bounties across 500+ seeds; wire &amp; witness math verified</td>
+</tr>
+<tr>
+<td><strong>M2</strong></td>
+<td>Territory &amp; Ride</td>
+<td>Seeded 16×16 basin, 96×80 map, and Horizon Ride running in ROM matching the model</td>
+</tr>
+<tr>
+<td><strong>M3</strong></td>
+<td>Towns &amp; Camp</td>
+<td>Redwater + rail towns, interiors, livery/gear, day-night camp loop</td>
+</tr>
+<tr>
+<td><strong>M4</strong></td>
+<td>The Wire &amp; The Law</td>
+<td>Telegraph propagation, witness riders, cutting/mending poles, bounty hunters</td>
+</tr>
+<tr>
+<td><strong>M5</strong></td>
+<td>People &amp; Showdowns</td>
+<td>Saloon cards, faction contracts, Quick-Draw kernel, Rank &amp; Reputation</td>
+</tr>
+<tr>
+<td><strong>M6</strong></td>
+<td><em>The Ghost Dispatch</em></td>
+<td>All 8 mainline waypoints with their cut scenes, the Salt Reach, and both endings</td>
+</tr>
+<tr>
+<td><strong>M7</strong></td>
+<td>Finish</td>
+<td>Trail log password, full TIA sound/music, manual, companion book, playable web site, real console test</td>
+</tr>
+</tbody>
+</table>
+<h2 id="settled-2026-12-04">Settled (2026-12-04)</h2>
+<ul>
+<li><p><strong>Name:</strong> <em>Last Spur</em> (rail spur, telegraph spur, rider's spur, mountain spur).</p></li>
+<li><p><strong>Setting:</strong> Frontier Western in the Cinder Basin—deliberately distinct from <em>Long Haul</em>'s space trader loop.</p></li>
+<li><p><strong>Hardware:</strong> 3E cartridge, 256K ROM max, up to 32K RAM, pure 6507 (no ARM).</p></li>
+<li><p><strong>Visual strategy:</strong> Hybrid 60fps colour TIA kernels (riding, towns, showdowns, camp) + 96×80 monochrome <code>atari-lab-kit</code> (map, wanted posters, telegraph tape, dialogue cards).</p></li>
+<li><p><strong>Signature rule:</strong> News and law travel only as fast as a rider or an unbroken telegraph wire.</p></li>
+<li><p><strong>Mainline story:</strong> <em>The Ghost Dispatch</em> (Silas Mercer's cut northern spur that still taps out messages), ending in a choice to splice the wire or pull the poles.</p></li>
+<li><p><strong>Steering (2026-12-06):</strong> 8 compass headings with a panning horizon, where a landmark's place across the screen is its bearing. Fallback if M0-1 shows panning will not fit: snap turning between the same 8 headings. Rejected: <em>Enduro</em>-style trail steering, which would turn the open territory into a road network.</p></li>
+<li><p><strong>Travel (2026-12-06):</strong> Four ways to move: free ride, gallop, trail ride (fast travel to known places, with time passing in full and the trail able to stop you), and the rail between southern depots, where the wire beats the train. No magic.</p></li>
+<li><p><strong>Scale (2026-12-08):</strong> A day and night is about 4 minutes of play; alkali is half pace with no gallop; the Salt Reach is the 4 northern rows. All targets for M1.</p></li>
+<li><p><strong>How the dispatch is sent (2026-12-08):</strong> Mercer's wire is whole from Pole Ten to the valley. A splicer camped near the pole bridges the break every third night; nobody crosses the Reach to send.</p></li>
+<li><p><strong>Camp (2026-12-08):</strong> A standing-still mode of the Ride kernel, not a fourth kernel. Proven as the last step of M0-1.</p></li>
+<li><p><strong>Trail log (2026-12-08):</strong> An 80-bit, 25-digit password holding coarse values; the SaveKey holds the full save. Heat is kept as two values, wire and range.</p></li>
+<li><p><strong>Cartridge size (2026-12-08):</strong> Stays at 256K. The aim is depth: more written content, a deeper story, cut scenes. Move to 512K only if the build shows the content overflowing; a 3E image uses only the slices it needs, so that is a build setting, not a redesign.</p></li>
+<li><p><strong>Cut scenes (2026-12-08):</strong> 12 to 16 short scenes of 96×80 stills and cards, at the story's turning points.</p></li>
+<li><p><strong>Companion book (2026-12-08):</strong> A printed, in-world lore book, written before the card text, that never gives away the ghost dispatch and is never needed to finish the game.</p></li>
+<li><p><strong>Display options (2026-12-12):</strong> The 96×80 scanlines-vs.-flicker choice is exposed both on the Left difficulty switch and on an in-game Options screen reachable by joystick. 48-pixel banners on colour kernels render solid at 60 fps with zero flicker.</p></li>
+<li><p><strong>Navigation &amp; manual note (2026-12-12):</strong> Document clearly in the printed/PDF manual how Horizon Ride and the Territory Map work together: panning Left/Right on Horizon Ride displays live <code>HEAD: NORTH / EAST / SOUTH / WEST</code> in the 48-pixel banner, and pointing the Map cursor at any uncharted square and pressing Fire (<code>F:BACK</code>) automatically turns your horse to face that cardinal direction when returning to Horizon Ride. Also document <code>F:RIDE</code> (Trail Ride), <code>F:TOWN</code> (enter current town), and <code>F:CAMP</code> (camp in place when supplies are low).</p></li>
+</ul>
+<h2 id="open-questions">Open questions</h2>
+<ol type="1">
+<li><strong>Console Colour/B&amp;W switch role:</strong> Should it toggle a camp/night lantern, or act as a physical <strong>telegraph wire-tap</strong> (listening to Morse clicks when near a pole)?</li>
+<li><strong>Horseback chases:</strong> Keep action strictly to on-foot quick-draw showdowns, or add a short horseback pursuit variant of the Horizon Ride kernel?</li>
+<li><strong>SaveKey vs. keypad priority:</strong> Support both (as <em>Long Haul</em> explores), or make the numeric trail log the primary real-console save?</li>
+<li><strong>Town names:</strong> Names for the remaining 5–7 rail towns and 10–12 open-range landmarks beyond Redwater and the Salt Reach. The site's map already uses two working names, <strong>Dry Well Canyon</strong> (open range) and <strong>East Spur Depot</strong> (Iron Line); keep or replace them.</li>
+</ol>
+<p>Raised in the review of 2026-12-06:</p>
+<ol start="5" type="1">
+<li><del><strong>The 80-bit trail log</strong></del> Budgeted 2026-12-08: see The trail log. Still to judge: whether losing the sketched map on a password restore is acceptable, and whether 5 side stories is enough.</li>
+<li><del><strong>What steering means on the horizon</strong></del> Settled 2026-12-06: see Settled.</li>
+<li><strong>Scale:</strong> Riding speeds and day length now have targets (see Travel, and Scale under Time and riding). Still open: how many sectors away a landmark shows on the horizon.</li>
+<li><strong>Failure:</strong> What happens when you lose a duel, run dry, or your horse gives out. Proposal: wake at the nearest town doctor or camp, poorer, with the day gone.</li>
+<li><del><strong>Bounty heat is local</strong></del> Settled 2026-12-08 as two values, wire and range: see The trail log. Still open: what happens to the wire's shared heat when a cut span splits the Iron Line into two circuits.</li>
+<li><strong>Honour:</strong> Duels and the ending tally mention honour, but no honour value exists. Make it standing with the Independents, or drop it.</li>
+<li><strong>Why the ghost dispatch starts now:</strong> After three silent years, the valley risks discovery by sending. Needs a trigger (for example, the Syndicate funding a new northern survey) and an intended reader (Clara Vance is the natural one, which would give her an arc).</li>
+<li><strong>Why the Syndicate wants the Salt Reach:</strong> Proposal: steam engines need water stops, the Reach has none, and Mercer's hidden spring is the only water that makes the crossing possible. Splicing the wire hands the railroad its water stop. Also needs an answer to who paid for Mercer's "private" line (waypoint 3's clue).</li>
+<li><strong>Rank names:</strong> "Marshal" is an Iron Line title, odd for an outlaw player. Proposal: Drifter, Hand, Gun, Name, Legend.</li>
+<li><strong>The Atari 7800 has no Colour/B&amp;W switch</strong> (it has Pause there). Whatever the switch does, the main story must not need it; a wire-tap needs a joystick way in too.</li>
+<li><strong>Ideas to weigh:</strong> the Iron Line strings new wire north every few days unless resisted, a clock that fits a closing frontier; a cold camp with no fire, so hunters see no smoke but you and the horse rest less; a name less close to <em>Red Dead</em>'s Blackwater than Redwater.</li>
+<li><strong>The book's form:</strong> A territorial gazetteer, Clara Vance's depot ledger, a surveyor's field book, or a travelling newspaperman's account. Whoever wrote it fixes what it can know and its date.</li>
+</ol>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  <span>RetroVerse Studios · Michael Borck · 2026 · Made with the help of generative AI models: <a href="ai-use.html">how</a></span>
+  <span>Docs &amp; Art: CC BY-NC-SA 4.0 · This page is made from <code>SPEC.md</code> in the <a href="https://github.com/retroverse-studios/last-spur">repository</a></span>
+</div></footer>
+
+</body>
+</html>
