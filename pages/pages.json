@@ -8,6 +8,7 @@
     { "from": "MAKING-OF.md", "to": "making-of.html", "toc": 2 },
     { "from": "PRIOR-ART.md", "to": "prior-art.html", "toc": 2 },
     { "from": "AI-USE.md", "to": "ai-use.html" },
-    { "from": "SPEC.md", "to": "spec.html", "toc": 2 }
+    { "from": "SPEC.md", "to": "spec.html", "toc": 2 },
+    { "from": "LYRICS.md", "to": "lyrics.html" }
   ]
 }

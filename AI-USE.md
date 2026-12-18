@@ -30,7 +30,7 @@ The code, the pictures, the sound and the manual will be made the same way: by g
 
 ## The song
 
-*Pole Ten*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the companion book, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://github.com/retroverse-studios/third-voice/blob/main/MAKING-OF.md) is told in the Third Voice project, which keeps a song for each game.
+*Pole Ten*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the companion book, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://third-voice.retroverse.studio/making-of.html) is told in the Third Voice project, which keeps a song for each game.
 
 ## What AI did not make
 
