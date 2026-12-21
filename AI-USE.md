@@ -34,7 +34,7 @@ The code, the pictures, the sound and the manual will be made the same way: by g
 
 ## The trailer
 
-The trailer at the top of the game's page was made with [Trailerwright](https://trailerwright.retroverse.studio/). The gameplay and the game's sounds in it are recorded from the real cartridge, played by a script of button presses. Generative AI models wrote the narration and the shot list, painted the pictures, made the music and spoke the words. Michael Borck set its shape, watched it and approved it. None of it is in the cartridge.
+The trailer at the top of the game's page was made with [Trailerwright](https://github.com/retroverse-studios/trailerwright). The gameplay and the game's sounds in it are recorded from the real cartridge, played by a script of button presses. Generative AI models wrote the narration and the shot list, painted the pictures, made the music and spoke the words. Michael Borck set its shape, watched it and approved it. None of it is in the cartridge.
 
 ## What AI did not make
 
