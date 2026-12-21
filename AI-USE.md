@@ -32,6 +32,10 @@ The code, the pictures, the sound and the manual will be made the same way: by g
 
 *Pole Ten*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the companion book, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://third-voice.retroverse.studio/making-of.html) is told in the Third Voice project, which keeps a song for each game.
 
+## The trailer
+
+The trailer at the top of the game's page was made with [Trailerwright](https://trailerwright.retroverse.studio/). The gameplay and the game's sounds in it are recorded from the real cartridge, played by a script of button presses. Generative AI models wrote the narration and the shot list, painted the pictures, made the music and spoke the words. Michael Borck set its shape, watched it and approved it. None of it is in the cartridge.
+
 ## What AI did not make
 
 The tools the game will be built and run with were written by people: the [dasm](https://dasm-assembler.github.io/) assembler and the [Stella](https://stella-emu.github.io/) emulator. The site's book pages are read from markdown by [pandoc](https://pandoc.org/) and printed to PDF by Chrome. So were the games this one learns from, which are credited with their authors in [`PRIOR-ART.md`](PRIOR-ART.md). No code, text, names, maps or artwork is taken from any of them.
