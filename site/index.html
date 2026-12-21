@@ -14,6 +14,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Caveat:wght@500&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="trailer/player.css">
+<script src="trailer/player.js" defer></script>
 </head>
 <body>
 
@@ -41,11 +43,7 @@
     <h1>Last <span>Spur</span></h1>
     <p class="lede">An open-world Western for the Atari 2600. Ride a closing frontier toward mesas and camp smoke under a shifting NTSC sky—where law travels only as fast as a rider or a working telegraph wire.</p>
     </div>
-    <a class="trailer" id="trailer-open" href="assets/trailer/last-spur-trailer.mp4" aria-label="Watch the Last Spur trailer, 54 seconds">
-      <img src="assets/trailer/poster.jpg" width="1120" height="484" alt="A painting of a lone rider looking out over a basin of red mesas, with telegraph poles running to the horizon">
-      <span class="trailer-play" aria-hidden="true"></span>
-      <span class="trailer-label"><strong>Watch the trailer</strong><span>0:54</span></span>
-    </a>
+    <!-- trailer --><a class="rv-card" data-trailer data-captions="trailer/last-spur.vtt" href="trailer/last-spur.mp4" aria-label="Watch the Last Spur trailer, 54 seconds"><img src="trailer/last-spur.jpg" width="1280" height="720" alt=""><span class="rv-play" aria-hidden="true"></span><span class="rv-label"><span>Watch the trailer</span><span>0:54</span></span></a><!-- /trailer -->
     </div>
     <div class="buttons">
       <a class="btn primary" href="#play">Play in Browser</a>
@@ -58,15 +56,6 @@
     <p class="sky-note">Complete 64K 3E cartridge verified at 15,170 / 15,170 exact 262-line NTSC frames. Real TIA captures below; playable directly on this page, in Stella (<code>-type 3E -rc savekey</code>), or on flash cartridges.</p>
   </div>
 </section>
-
-<dialog class="cinema" id="cinema" aria-label="Last Spur trailer">
-  <button type="button" class="btn" id="cinema-close">Close</button>
-  <video id="cinema-video" controls playsinline preload="none" poster="assets/trailer/poster.jpg">
-    <source src="assets/trailer/last-spur-trailer.mp4" type="video/mp4">
-    <track kind="captions" src="assets/trailer/captions.vtt" srclang="en" label="English">
-  </video>
-  <p>The gameplay is the real cartridge. The paintings, music and voice were made with generative AI models. Cut with <a href="https://github.com/retroverse-studios/trailerwright">Trailerwright</a>.</p>
-</dialog>
 
 <main class="wrap">
 
@@ -433,23 +422,6 @@ Somebody's on the line at Pole Ten</p></details>
 
 <script src="player/player.js"></script>
 <script>
-// The trailer opens over the page. Without scripts the link plays the file itself.
-(() => {
-  const open = document.getElementById("trailer-open");
-  const box = document.getElementById("cinema");
-  const film = document.getElementById("cinema-video");
-  if (!box.showModal) return;
-  open.addEventListener("click", (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault();
-    box.showModal();
-    film.currentTime = 0;
-    film.play().catch(() => {});
-  });
-  document.getElementById("cinema-close").addEventListener("click", () => box.close());
-  box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
-  box.addEventListener("close", () => film.pause());
-})();
 // 0. Embedded 6502.ts 3E Atari 2600 browser player
 (() => {
   const screen = document.getElementById("screen");
